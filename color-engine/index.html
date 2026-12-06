@@ -104,19 +104,41 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;op
 .pager{display:flex;justify-content:space-between;align-items:center;margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
 .pager button{background:none;border:1px solid var(--line);color:var(--ink);padding:10px 16px;cursor:pointer;text-transform:uppercase;letter-spacing:.1em}.pager button:hover{border-color:var(--acc);color:var(--acc)}
 @media(prefers-reduced-motion:reduce){.hint i{animation:none}.rv{opacity:1;transform:none;transition:none}}
+html:root:root:root{--bg:#0d0f15;--panel:#13161e;--ink:#eceae4;--mute:#a7acb8;--line:rgba(236,234,228,.14);--acc:#b8cf9a;--accink:#101410}
+html body{background:radial-gradient(60vw 40vw at 90% -10%,rgba(123,92,255,.1),transparent 60%),var(--bg)}
+body::after{display:none}body::before{opacity:.22}
+html body h1,html body h2,html body nav button,html body .logo,html body .btn,html body .stats b,html body .kick{font-stretch:100%}
+h1{font-size:clamp(32px,5.6vw,76px);text-transform:none;line-height:1.04;letter-spacing:-.025em;max-width:20ch}
+.sec{text-transform:none;font-size:clamp(24px,3vw,38px);letter-spacing:-.01em}
+nav button{text-transform:none;font-size:14px;letter-spacing:0}nav button::before{content:none}
+.btn{text-transform:none;letter-spacing:0;font-size:14px}
+.btn,input,select,textarea,.set,.card,.scale,.g,.cmp div,.prev,.badges span{border-radius:8px}
+.badges span{text-transform:none;letter-spacing:0;font-size:13px}
+.mq,.hint,.stats{display:none}
+body:not([data-page=home]) header{display:none}
+body:not(.studio) .pager{display:none}
+body:not(.showadv) .adv{display:none}
+.lead{color:var(--mute);max-width:62ch;margin:-8px 0 22px;font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-bottom:24px}
+.card{display:flex;flex-direction:column;gap:6px;text-align:left;padding:20px;background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--ink);text-decoration:none;cursor:pointer;font:inherit}.card:hover{border-color:var(--acc)}.card b{font-size:18px}.card span{color:var(--mute);font-size:14px}
+#stepbar{padding:18px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}#stepbar b{display:block;font-size:clamp(20px,3vw,30px)}#stepbar p{margin:4px 0 12px;color:var(--mute)}
+.dots{display:flex;gap:6px}.dots i{height:4px;flex:1;background:var(--line)}.dots i.on{background:var(--acc)}
+.advt{display:flex;align-items:center;gap:8px;margin-top:20px;color:var(--mute);font-size:13px}
 </style>
 </head>
 <body>
-<div class='load' id='load'><b>HUEFORGE</b><div class='bar'><div id='bf'></div></div><span class='small' id='lp'>Mixing the palette… 0%</span></div>
-<div class='top'><a class='logo' href='#'>Hue<em>forge</em></a><nav role="tablist" id="tabs"></nav><button class='btn' id='cta'>Export →</button></div>
+<div class='load' id='load'><b>COLOUR ENGINE</b><div class='bar'><div id='bf'></div></div><span class='small' id='lp'>Mixing the palette… 0%</span></div>
+<div class='top'><a class='logo' href='#home'>Colour <em>Engine</em></a><nav role="tablist" id="tabs"></nav><button class='btn' id='cta'>Build new studio →</button></div>
 <header>
-<div class='kick'><span>Color studio</span><span>Runs in your browser</span></div><h1>Color that <em>holds up</em> in light, dark and on posters.</h1>
-<p>Build an even color scale, check text contrast in light and dark mode, make gradients, and copy a design document. Everything runs in your browser.</p>
-<div class='badges'><span>No account</span><span>OKLCH scales</span><span>WCAG + APCA</span><span>Light, dark, posters</span></div><div class='stats'><div><b>11</b><span>Steps per scale</span></div><div><b>3</b><span>Gradient spaces</span></div><div><b>5</b><span>Export formats</span></div><div><b>100%</b><span>In your browser</span></div></div><div id='strip'></div><div class='ctas'><button class='btn' id='go1'>Start the palette →</button><button class='btn alt' id='go2'>Open the document →</button></div><div class='hint'><span>Scroll to enter</span><i></i></div></header><div class='mq' aria-hidden='true'><div><span>Palette</span><span>Contrast</span><span>Gradient</span><span>Poster</span><span>Document</span><span>Palette</span><span>Contrast</span><span>Gradient</span><span>Poster</span><span>Document</span><span>Palette</span><span>Contrast</span><span>Gradient</span><span>Poster</span><span>Document</span><span>Palette</span><span>Contrast</span><span>Gradient</span><span>Poster</span><span>Document</span></div></div>
+<div class='kick'><span>Free colour tool</span><span>No sign-up needed</span></div><h1>Pick one colour. Get a full set that works.</h1>
+<p>Colour Engine turns one colour you like into a complete colour set for your website, app or poster. It checks that your text is easy to read, makes matching gradients, and gives you files ready to hand over.</p>
+<div class='badges'><span>Free</span><span>No sign-up</span><span>Works in your browser</span></div><div id='strip'></div><div class='ctas'><button class='btn' id='go1'>Build new studio →</button><button class='btn alt' id='go2'>Explore the tools</button></div><div class='hint'><span>Scroll to enter</span><i></i></div></header><div class='mq' aria-hidden='true'><div><span>Palette</span><span>Contrast</span><span>Gradient</span><span>Poster</span><span>Document</span><span>Palette</span><span>Contrast</span><span>Gradient</span><span>Poster</span><span>Document</span><span>Palette</span><span>Contrast</span><span>Gradient</span><span>Poster</span><span>Document</span><span>Palette</span><span>Contrast</span><span>Gradient</span><span>Poster</span><span>Document</span></div></div>
 
 <svg width='0' height='0' style='position:absolute' aria-hidden='true'><filter id='f-p'><feColorMatrix type='matrix' values='.152 1.053 -.205 0 0 .115 .786 .099 0 0 -.004 -.048 1.052 0 0 0 0 0 1 0'/></filter><filter id='f-d'><feColorMatrix type='matrix' values='.367 .861 -.228 0 0 .28 .673 .047 0 0 -.012 .043 .969 0 0 0 0 0 1 0'/></filter><filter id='f-t'><feColorMatrix type='matrix' values='1.256 -.077 -.179 0 0 -.078 .931 .148 0 0 .005 .691 .304 0 0 0 0 0 1 0'/></filter></svg><input type='color' id='hexed' style='position:absolute;opacity:0;width:0;height:0' aria-hidden='true' tabindex='-1'>
+<div id='stepbar' hidden></div>
 <main>
-<section id="t-palette"><h2 class='sec'><i>01</i>Build the scale</h2>
+<section id='t-home'><h2 class='sec'>How it works</h2><div class='cards'><div class='card'><b>1. Pick a colour</b><span>Choose any colour you like. We make 11 lighter and darker versions of it.</span></div><div class='card'><b>2. We check it</b><span>We test that your text is easy to read on light, dark and picture backgrounds.</span></div><div class='card'><b>3. Download your kit</b><span>Get files for your website, a printable report and ready-made gradients.</span></div></div><h2 class='sec'>Or use one tool at a time</h2><div class='cards'><a class='card' href='#palette'><b>Colours</b><span>Make a full colour set from one colour.</span></a><a class='card' href='#contrast'><b>Readability</b><span>Check if text is easy to read.</span></a><a class='card' href='#grad'><b>Gradients</b><span>Smooth colour blends from your palette.</span></a><a class='card' href='#poster'><b>On images</b><span>Check text placed on a photo or poster.</span></a><a class='card' href='#doc'><b>Report</b><span>A document describing your colours.</span></a></div></section>
+<section id="t-palette"><h2 class='sec'>Pick your colours</h2><p class='lead'>Choose a main colour. We make 11 lighter and darker versions you can use anywhere. Press Save colour to keep it.</p>
 <div class="row">
 <label>Color name<input id="cname" value="primary" size="10"></label>
 <label>Base color<input type="color" id="cpick" value="#3b82f6"></label>
@@ -128,37 +150,39 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;op
 <div class="scale" id="scale"></div><div id="harm" class="small" style="margin:10px 0"></div>
 <p class="small">Click a swatch to copy its hex. A dot marks a step that was outside sRGB and got its chroma reduced.</p>
 <div class="set"><h2>Saved colors</h2><div id="saved"></div></div>
-<div class="set"><h2>Export</h2>
+<div class="set adv"><h2>Export</h2>
 <div class="row"><label>Format<select id="fmt"><option value="css">CSS variables</option><option value="tw">Tailwind config</option><option value="json">JSON tokens</option><option value="scss">SCSS</option></select></label><button class="btn alt" id="copyexp">Copy export</button><button class="btn alt" id="swsvg">SVG swatch sheet</button><button class="btn alt" id="pjson">Download project</button><label>Load project<input type='file' id='pimp' accept='.json,application/json'></label></div>
 <textarea id="exp" readonly style="min-height:200px"></textarea></div>
 </section>
 
-<section id="t-contrast" hidden><h2 class='sec'><i>02</i>Test every pair</h2>
+<section id="t-contrast" hidden><h2 class='sec'>Is my text easy to read?</h2><p class='lead'>Pick a text colour and a background. Green means people can read it comfortably. If it fails, we suggest a fix.</p>
 <div class="set"><h2>Pair checker</h2>
 <div class="row"><label>Text<input type="color" id="fg" value="#1e3a8a"></label><label>Background<input type="color" id="bg" value="#ffffff"></label>
 <label>Light surface<input type="color" id="sl" value="#ffffff"></label><label>Dark surface<input type="color" id="sd" value="#0b0f19"></label></div>
 <div id="pair"></div></div>
-<div class='set'><h2>Color-blindness preview</h2><div class='row'><label>Simulate (applies to the whole page)<select id='cb'><option value=''>Normal vision</option><option value='p'>Protanopia</option><option value='d'>Deuteranopia</option><option value='t'>Tritanopia</option></select></label></div></div>
+<div class='set adv'><h2>Color-blindness preview</h2><div class='row'><label>Simulate (applies to the whole page)<select id='cb'><option value=''>Normal vision</option><option value='p'>Protanopia</option><option value='d'>Deuteranopia</option><option value='t'>Tritanopia</option></select></label></div></div>
 <div class="set"><h2>Live preview</h2><div class="row" style="align-items:stretch" id="live"></div></div>
-<div class="set"><h2>Contrast matrix</h2><p class="small">Every step of every saved color against white, black and your two surfaces. Green = passes AA for normal text (4.5:1).</p><div class="tw" id="matrix"></div></div>
+<div class="set adv"><h2>Contrast matrix</h2><p class="small">Every step of every saved color against white, black and your two surfaces. Green = passes AA for normal text (4.5:1).</p><div class="tw" id="matrix"></div></div>
 </section>
 
-<section id="t-grad" hidden><h2 class='sec'><i>03</i>Blend without mud</h2>
+<section id="t-grad" hidden><h2 class='sec'>Matching gradients</h2><p class='lead'>Smooth colour blends made from your palette. Click one to select it, then change its angle or colours.</p>
 <div class="row"><label>Interpolation<select id="space"><option value="oklch">OKLCH</option><option value="oklab">OKLab</option><option value="srgb">sRGB</option></select></label>
 <label>Type<select id="gtype"><option>linear</option><option>radial</option><option>conic</option></select></label>
 <button class="btn" id="regen">Generate 12 samples</button><label style='flex-direction:row;align-items:center;gap:6px'><input type='checkbox' id='smooth'>Smooth midpoints</label></div>
 <div class="gr" id="grads"></div>
-<div class="set" style="margin-top:18px"><h2>Compare interpolation spaces</h2><div class="cmp" id="cmp"></div><p class="small">Same stops, three spaces. sRGB often goes gray in the middle.</p></div>
-<div class='set'><h2>Edit selected gradient</h2><div class='row'><label>Angle<input type='range' id='gang' min='0' max='360' value='135'></label><label>Easing<select id='ease'><option value='lin'>Linear</option><option value='in'>Ease in</option><option value='out'>Ease out</option><option value='io'>Ease in-out</option></select></label><label>Stops<span id='gstops' style='display:flex;gap:4px'></span></label><label style='flex-direction:row;align-items:center;gap:6px'><input type='checkbox' id='noise'>Noise texture</label><label style='flex-direction:row;align-items:center;gap:6px'><input type='checkbox' id='mesh'>Mesh style</label></div><div class='row'><label>Text color on gradient<input type='color' id='gtc' value='#ffffff'></label><span id='gtr'></span></div></div>
+<div class="set adv" style="margin-top:18px"><h2>Compare interpolation spaces</h2><div class="cmp" id="cmp"></div><p class="small">Same stops, three spaces. sRGB often goes gray in the middle.</p></div>
+<div class='set adv'><h2>Edit selected gradient</h2><div class='row'><label>Angle<input type='range' id='gang' min='0' max='360' value='135'></label><label>Easing<select id='ease'><option value='lin'>Linear</option><option value='in'>Ease in</option><option value='out'>Ease out</option><option value='io'>Ease in-out</option></select></label><label>Stops<span id='gstops' style='display:flex;gap:4px'></span></label><label style='flex-direction:row;align-items:center;gap:6px'><input type='checkbox' id='noise'>Noise texture</label><label style='flex-direction:row;align-items:center;gap:6px'><input type='checkbox' id='mesh'>Mesh style</label></div><div class='row'><label>Text color on gradient<input type='color' id='gtc' value='#ffffff'></label><span id='gtr'></span></div></div>
 <div class="set"><h2>Selected gradient CSS</h2><textarea id="gcss" readonly style="min-height:70px"></textarea><div class="row" style="margin-top:8px"><button class="btn alt" id="copyg">Copy CSS</button><button class="btn alt" id="gsvgb">Download SVG</button><button class="btn alt" id="gpngb">Download PNG</button></div></div>
 </section>
 
-<section id='t-poster' hidden><h2 class='sec'><i>04</i>Text on images</h2><p class='small'>Click or drag on the image to move the text box.</p><div class='row'><label>Background image<input type='file' id='pimg' accept='image/*'></label><label>Text color<input type='color' id='pt' value='#ffffff'></label><label>Left %<input type='range' id='px' min='0' max='95' value='10'></label><label>Top %<input type='range' id='py' min='0' max='95' value='60'></label><label>Width %<input type='range' id='pw' min='5' max='100' value='80'></label><label>Height %<input type='range' id='ph' min='5' max='100' value='20'></label><label>Scrim %<input type='range' id='ps' min='0' max='95' value='0'></label></div><canvas id='pc' width='10' height='10' style='max-width:100%;border-radius:8px'></canvas><div id='pres' class='set' style='margin-top:14px'>Upload an image, then move the text box over the area where text will sit.</div></section>
-<section id="t-doc" hidden><h2 class='sec'><i>05</i>Hand it off</h2>
+<section id='t-poster' hidden><h2 class='sec'>Text on a picture</h2><p class='lead'>Upload a photo, then click or drag on it to place your text. We tell you if it is readable and how much dark or light overlay to add.</p><div class='row'><label>Background image<input type='file' id='pimg' accept='image/*'></label><label>Text color<input type='color' id='pt' value='#ffffff'></label><label>Left %<input type='range' id='px' min='0' max='95' value='10'></label><label>Top %<input type='range' id='py' min='0' max='95' value='60'></label><label>Width %<input type='range' id='pw' min='5' max='100' value='80'></label><label>Height %<input type='range' id='ph' min='5' max='100' value='20'></label><label>Scrim %<input type='range' id='ps' min='0' max='95' value='0'></label></div><canvas id='pc' width='10' height='10' style='max-width:100%;border-radius:8px'></canvas><div id='pres' class='set' style='margin-top:14px'>Upload an image, then move the text box over the area where text will sit.</div></section>
+<section id="t-doc" hidden><h2 class='sec'>Your report</h2><p class='lead'>A document that explains your colours. Copy it, or download it as a web page, Markdown or PDF.</p>
 <div class="row"><button class="btn" id="copydoc">Copy Markdown</button><button class="btn alt" id="dmd">Download Markdown</button><button class="btn alt" id="dhtml">Download HTML</button><button class="btn alt" id="dpdf">Save as PDF</button><span class="small" id="dmsg"></span></div>
 <p class="small">Edit the description for each color in the Palette tab list. The document updates automatically.</p>
 <textarea id="doc"></textarea>
 </section>
+<section id='t-kit' hidden><h2 class='sec'>Your kit is ready</h2><p class='lead'>Click what you want to download. Everything is made from the colours you chose.</p><div class='cards'><button class='card' data-k='css'><b>Colour file (CSS)</b><span>Paste into any website.</span></button><button class='card' data-k='tw'><b>Tailwind colours</b><span>For projects that use Tailwind.</span></button><button class='card' data-k='json'><b>Design tokens (JSON)</b><span>For design and developer tools.</span></button><button class='card' data-k='svg'><b>Colour sheet (SVG)</b><span>A picture of all your colours.</span></button><button class='card' data-k='html'><b>Report (web page)</b><span>Colours, readability and gradients.</span></button><button class='card' data-k='pdf'><b>Report (PDF)</b><span>Opens the print window. Choose Save as PDF.</span></button><button class='card' data-k='png'><b>Gradient image (PNG)</b><span>The gradient you selected.</span></button><button class='card' data-k='proj'><b>Project file</b><span>Save your work and load it again later.</span></button></div></section>
+<label class='advt'><input type='checkbox' id='adv'> Show advanced tools</label>
 <div class='pager'><button id='pprev'>← Prev</button><span id='pcount'>01 / 05</span><button id='pnext'>Next →</button></div></main>
 
 <script>
@@ -342,8 +366,20 @@ try{obs=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.targe
 document.querySelectorAll('.set').forEach(e=>{e.classList.add('rv');obs?obs.observe(e):e.classList.add('in')});
 setTimeout(()=>document.querySelectorAll('.rv').forEach(e=>e.classList.add('in')),4000);
 (function(){const L=$('#load'),bf=$('#bf'),lp=$('#lp');let p=0;const t=setInterval(()=>{p=Math.min(100,p+Math.round(8+Math.random()*14));bf.style.width=p+'%';lp.textContent='Mixing the palette… '+p+'%';if(p>=100){clearInterval(t);L.style.opacity=0;setTimeout(()=>{L.style.display='none'},650)}},90)})();
+const PAGES=['home','palette','contrast','grad','poster','doc','kit'];let studioOn=false,step=0;
+const SS=[['palette','Pick your colour','Type a colour or choose one with the picker. Press the Save colour button to keep it. You can add more colours.'],['contrast','Check your text is readable','Choose a text colour and a background. Green means people can read it easily.'],['grad','Choose a gradient','Click one you like. You can change its angle and colours below.'],['kit','Download your kit','Everything is ready. Pick what you want to take with you.']];
+$('#tabs').innerHTML=[['home','Home'],['palette','Colours'],['contrast','Readability'],['grad','Gradients'],['poster','On images'],['doc','Report']].map(([k,n])=>`<button role='tab' data-t='${k}' aria-selected='false'>${n}</button>`).join('');
+function bar(){const b=$('#stepbar');b.hidden=!studioOn;document.body.classList.toggle('studio',studioOn);if(!studioOn)return;const s=SS[step];b.innerHTML=`<span class='small'>Step ${step+1} of 4</span><b>${s[1]}</b><p>${s[2]}</p><div class='dots'>${SS.map((_,i)=>`<i class='${i<=step?'on':''}'></i>`).join('')}</div>`;$('#pcount').textContent=`${step+1} / 4`;$('#pprev').textContent=step?'← Back':'← Home';$('#pnext').textContent=step<3?'Next step →':'Finish'}
+show=function(k,st){studioOn=!!st;if(!PAGES.includes(k))k='home';PAGES.forEach(p=>{const s=$('#t-'+p);if(s)s.hidden=p!==k});document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==k));if(k=='contrast'){renderPair();renderMatrix()}if(k=='grad'){if(!grads.length)genGrads();renderGrads()}if(k=='doc'){if(!grads.length)genGrads();renderDoc()}document.body.dataset.page=k;bar();try{history.replaceState(null,'','#'+k)}catch(_){}window.scrollTo(0,0)};
+function goStep(){show(SS[step][0],true)}function startStudio(){step=0;goStep()}
+$('#pprev').onclick=()=>{if(step>0){step--;goStep()}else show('home')};$('#pnext').onclick=()=>{if(step<3){step++;goStep()}else show('home')};
+$('#cta').onclick=startStudio;$('#go1').onclick=startStudio;$('#go2').onclick=()=>show('palette');
+$('#adv').onchange=e=>document.body.classList.toggle('showadv',e.target.checked);
+$('#t-kit').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(!grads.length)genGrads();const ex=(f,n,t)=>{$('#fmt').value=f;renderExport();dl(n,$('#exp').value,t)};({css:()=>ex('css','colours.css','text/css'),tw:()=>ex('tw','tailwind.colors.js','text/javascript'),json:()=>ex('json','tokens.json','application/json'),svg:()=>dl('swatches.svg',swsvg(),'image/svg+xml'),html:()=>dl('colour-report.html',docHTML(),'text/html'),pdf:()=>$('#dpdf').click(),proj:()=>$('#pjson').click(),png:()=>$('#gpngb').click()})[b.dataset.k]()};
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 harmony();
 renderScale();renderSaved();renderExport();
+show(location.hash.slice(1));
 </script>
 </body>
 </html>
