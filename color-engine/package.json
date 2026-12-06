@@ -1,0 +1,9 @@
+{
+  "name": "hueforge",
+  "private": true,
+  "scripts": {
+    "build:core": "python3 build-core.py",
+    "test": "node --test core.test.js",
+    "coverage": "node --test --experimental-test-coverage core.test.js"
+  }
+}
