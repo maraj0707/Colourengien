@@ -1,410 +1,170 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Color Palette, Contrast & Gradient Engine</title>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Colour Engine</title>
+<meta name="claude:search" content="Colour Engine is a free colour studio. Pick one seed colour and get a palette with tints, tones and shades, contrast scores in light and dark mode, four matching gradients and a downloadable design document. Washi paper, Prussian blue and vermilion look with isometric blocks and woodblock waves.">
+<meta name="theme-color" content="#1F3A5F"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
-:root{--bg:#f3f4f6;--panel:#fff;--ink:#15171c;--mute:#5b6270;--line:#d9dce3;--acc:#2b4bd6;--accink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1017;--panel:#161a23;--ink:#eceef3;--mute:#9aa2b1;--line:#2a3040;--acc:#7f98ff;--accink:#0d1017}}
-:root[data-theme="dark"]{--bg:#0d1017;--panel:#161a23;--ink:#eceef3;--mute:#9aa2b1;--line:#2a3040;--acc:#7f98ff;--accink:#0d1017}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-header{padding:28px clamp(16px,4vw,48px) 8px}
-h1{font-size:clamp(26px,4.5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
-header p{margin:0;color:var(--mute);max-width:60ch}
-nav{display:flex;gap:4px;padding:16px clamp(16px,4vw,48px) 0;overflow-x:auto;border-bottom:1px solid var(--line)}
-nav button{background:none;border:0;color:var(--mute);font:600 15px Manrope,sans-serif;padding:10px 16px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
-nav button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-main{padding:24px clamp(16px,4vw,48px) 64px;max-width:1200px}
-section[hidden]{display:none}
-.row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-bottom:18px}
-label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px;color:var(--mute)}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
-input[type=color]{padding:2px;height:38px;width:52px}
-.btn{background:var(--acc);color:var(--accink);border:0;border-radius:6px;padding:9px 16px;font:700 14px Manrope,sans-serif;cursor:pointer}
-.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));margin:6px 0 4px;border-radius:8px;overflow:hidden}
-.sw{min-height:96px;padding:8px 6px;font-size:11px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;border:0;text-align:left;font-family:inherit}
-.sw b{font-size:12px}
-.set{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:18px}
-.set h2{margin:0 0 10px;font-size:18px}
-.chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700}
-.ok{background:#cdeedb;color:#0c4a26}.no{background:#f7d4d4;color:#7a1414}
-table{border-collapse:collapse;width:100%;font-size:13px}
-td,th{padding:5px 6px;text-align:center;border-bottom:1px solid var(--line)}
-th:first-child,td:first-child{text-align:left}
-.tw{overflow-x:auto}
-.prev{border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:200px;flex:1}
-.prev button,.prev input{font:inherit;border-radius:6px;padding:8px 12px}
-.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.g{border-radius:10px;height:120px;display:flex;align-items:flex-end;padding:8px;cursor:pointer;border:0;font:600 12px Manrope,sans-serif;text-align:left;color:#fff;text-shadow:0 1px 3px #0008}
-.cmp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.cmp div{height:90px;border-radius:8px;display:flex;align-items:flex-end;padding:6px;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 3px #0008}
-textarea{width:100%;min-height:340px;font:13px/1.5 ui-monospace,monospace}
-.small{color:var(--mute);font-size:13px}
-@media(max-width:700px){.scale{grid-template-columns:repeat(4,1fr)}.cmp{grid-template-columns:1fr}}
-html:root:root:root{--bg:#0b0b0c;--panel:#141416;--ink:#f2f0ea;--mute:#a8a59c;--line:#2e2e32;--acc:#d4ff3a;--accink:#0b0b0c}
-header{padding:clamp(28px,6vw,72px) clamp(16px,4vw,48px) 28px;border-bottom:1px solid var(--line)}
-.kick{display:flex;justify-content:space-between;gap:12px;font:700 12px Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:28px}
-h1{font:800 clamp(44px,9.5vw,150px)/.88 'Bricolage Grotesque',Manrope,sans-serif;letter-spacing:-.045em;margin:0 0 26px}
-h1 em{font-style:normal;color:var(--acc)}
-header p{font-size:clamp(16px,1.6vw,20px);max-width:46ch;color:var(--ink)}
-#strip{display:flex;height:clamp(44px,8vw,96px);margin-top:30px}#strip i{flex:1}
-.mq{overflow:hidden;background:var(--acc);color:var(--accink)}
-.mq div{display:flex;width:max-content;animation:mq 30s linear infinite;font:800 18px 'Bricolage Grotesque',sans-serif;text-transform:uppercase;padding:10px 0}
-.mq span{padding:0 22px}
-@keyframes mq{to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.mq div{animation:none}}
-nav{counter-reset:n;gap:0;padding:0 clamp(16px,4vw,48px)}
-nav button{counter-increment:n;font:800 clamp(14px,2vw,19px) 'Bricolage Grotesque',sans-serif;padding:18px 22px;border-bottom:0;border-right:1px solid var(--line);text-transform:uppercase}
-nav button::before{content:'0' counter(n);font:700 11px Manrope,sans-serif;margin-right:8px;color:var(--mute)}
-nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}nav button[aria-selected=true]::before{color:var(--bg)}
-.set{background:transparent;border-radius:0;padding:20px}.set h2{font:800 22px 'Bricolage Grotesque',sans-serif;text-transform:uppercase}
-.btn,input,select,textarea,.scale,.g,.cmp div,.prev{border-radius:0}
-.btn{text-transform:uppercase;letter-spacing:.07em;font-size:12px;padding:11px 18px}
-.sw{min-height:120px}
-html:root:root:root{--bg:#070b1a;--panel:#0d1329;--ink:#e9ecf5;--mute:#a3abc4;--line:rgba(233,237,236,.15);--acc:#c8f06a;--accink:#070b1a;--violet:#7b5cff}
-html body *{font-family:'DM Sans',system-ui,sans-serif!important}
-html body h1,html body h2,html body nav button,html body .logo,html body .mq span,html body .btn,html body .stats b,html body .kick{font-family:Archivo,'Arial Narrow',sans-serif!important;font-stretch:125%}
-html body textarea{font-family:ui-monospace,Menlo,monospace!important}
-html body{background:radial-gradient(60vw 40vw at 90% -10%,rgba(123,92,255,.26),transparent 60%),radial-gradient(40vw 30vw at -5% 35%,rgba(200,240,106,.07),transparent 60%),var(--bg)}
-::selection{background:var(--acc);color:var(--accink)}
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:16px;padding:0 clamp(16px,4vw,48px);background:rgba(7,11,26,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.logo{font-weight:800;font-size:22px;letter-spacing:-.01em;color:var(--ink);text-decoration:none;padding:16px 0;white-space:nowrap}.logo em{font-style:italic;color:var(--acc)}
-.top nav{flex:1;border:0;padding:0;justify-content:center}
-nav button{font-size:12px;letter-spacing:.12em;padding:20px 14px;border-right:0}
-nav button[aria-selected=true]{background:transparent;color:var(--acc);box-shadow:inset 0 -3px var(--acc)}nav button[aria-selected=true]::before{color:var(--acc)}
-@media(max-width:760px){.logo{font-size:18px}.top .btn{display:none}.top nav{justify-content:flex-start}}
-header{padding:clamp(40px,8vw,110px) clamp(16px,4vw,48px) 36px;border-bottom:0}
-h1{font-size:clamp(34px,7vw,112px);line-height:.92;text-transform:uppercase;letter-spacing:-.02em;max-width:17ch}
-.kick{font-size:12px}
-.badges{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0}.badges span{border:1px solid var(--line);padding:8px 14px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:34px}.stats div{padding:22px 16px 4px 0}
-.stats b{display:block;font-size:clamp(30px,5vw,64px);line-height:1;color:var(--acc);font-weight:800}.stats span{display:block;margin-top:6px;color:var(--mute);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
-@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
-.sec{display:flex;align-items:baseline;gap:18px;font-size:clamp(24px,3.6vw,48px);text-transform:uppercase;font-weight:800;letter-spacing:-.01em;margin:0 0 22px}.sec i{font-style:normal;font-size:13px;color:var(--acc);letter-spacing:.14em}
-.set{background:rgba(13,19,41,.64);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-left:3px solid var(--acc)}
-input,select,textarea{background:rgba(255,255,255,.05);border:1px solid var(--line)}
-html:root:root:root{--bg:#05040c;--panel:#0c0a1a}
-nav,.top nav{scrollbar-width:none;-ms-overflow-style:none}nav::-webkit-scrollbar{display:none;width:0;height:0}
-.top nav{overflow-x:auto}nav button{padding:20px 12px}
-body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 45%,transparent 60%,rgba(5,4,12,.45) 100%)}
-body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.55;background-image:radial-gradient(1px 1px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 70% 8%,#fff6,transparent),radial-gradient(1.5px 1.5px at 85% 40%,#c8f06a99,transparent),radial-gradient(1px 1px at 30% 70%,#fff6,transparent),radial-gradient(1px 1px at 55% 90%,#fff5,transparent),radial-gradient(1.5px 1.5px at 5% 55%,#7b5cffaa,transparent),radial-gradient(1px 1px at 92% 78%,#fff6,transparent)}
-.hint{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:34px;color:var(--mute);font-size:12px;letter-spacing:.16em;text-transform:uppercase}.hint i{width:2px;height:34px;background:linear-gradient(var(--acc),transparent);animation:dd 1.6s ease-in-out infinite}
-@keyframes dd{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.ctas .btn{padding:16px 26px;font-size:13px}
-.load{position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-content:center;gap:16px;text-align:center;transition:opacity .6s;animation:lh .01s 3.5s forwards}
-@keyframes lh{to{opacity:0;visibility:hidden;pointer-events:none}}
-.load b{font-size:clamp(32px,7vw,64px);color:var(--acc);letter-spacing:.02em}.load .bar{height:3px;width:min(260px,70vw);background:#1a2040;margin:auto}.load .bar div{height:100%;width:0;background:var(--acc);transition:width .2s}
-.rv{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
-.pager{display:flex;justify-content:space-between;align-items:center;margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
-.pager button{background:none;border:1px solid var(--line);color:var(--ink);padding:10px 16px;cursor:pointer;text-transform:uppercase;letter-spacing:.1em}.pager button:hover{border-color:var(--acc);color:var(--acc)}
-@media(prefers-reduced-motion:reduce){.hint i{animation:none}.rv{opacity:1;transform:none;transition:none}}
-html:root:root:root{--bg:#0d0f15;--panel:#13161e;--ink:#eceae4;--mute:#a7acb8;--line:rgba(236,234,228,.14);--acc:#b8cf9a;--accink:#101410}
-html body{background:radial-gradient(60vw 40vw at 90% -10%,rgba(123,92,255,.1),transparent 60%),var(--bg)}
-body::after{display:none}body::before{opacity:.22}
-html body h1,html body h2,html body nav button,html body .logo,html body .btn,html body .stats b,html body .kick{font-stretch:100%}
-h1{font-size:clamp(32px,5.6vw,76px);text-transform:none;line-height:1.04;letter-spacing:-.025em;max-width:20ch}
-.sec{text-transform:none;font-size:clamp(24px,3vw,38px);letter-spacing:-.01em}
-nav button{text-transform:none;font-size:14px;letter-spacing:0}nav button::before{content:none}
-.btn{text-transform:none;letter-spacing:0;font-size:14px}
-.btn,input,select,textarea,.set,.card,.scale,.g,.cmp div,.prev,.badges span{border-radius:8px}
-.badges span{text-transform:none;letter-spacing:0;font-size:13px}
-.mq,.hint,.stats{display:none}
-body:not([data-page=home]) header{display:none}
-body:not(.studio) .pager{display:none}
-body:not(.showadv) .adv{display:none}
-.lead{color:var(--mute);max-width:62ch;margin:-8px 0 22px;font-size:16px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-bottom:24px}
-.card{display:flex;flex-direction:column;gap:6px;text-align:left;padding:20px;background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--ink);text-decoration:none;cursor:pointer;font:inherit}.card:hover{border-color:var(--acc)}.card b{font-size:18px}.card span{color:var(--mute);font-size:14px}
-#stepbar{padding:18px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}#stepbar b{display:block;font-size:clamp(20px,3vw,30px)}#stepbar p{margin:4px 0 12px;color:var(--mute)}
-.dots{display:flex;gap:6px}.dots i{height:4px;flex:1;background:var(--line)}.dots i.on{background:var(--acc)}
-.advt{display:flex;align-items:center;gap:8px;margin-top:20px;color:var(--mute);font-size:13px}
-html:root:root:root{--bg:#faf8f4;--panel:#fff;--ink:#1d1c19;--mute:#625f58;--line:rgba(29,28,25,.14);--acc:#35604f;--accink:#fff;color-scheme:light}
-html body{background:var(--bg)}body::before,body::after{display:none}
-.top{background:rgba(250,248,244,.9)}
-h1 em{font-style:italic;color:var(--acc)}
-.set{background:#fff;border:1px solid var(--line);border-left:1px solid var(--line)}
-input,select,textarea{background:#fff;border:1px solid var(--line);color:var(--ink)}
-.card{background:#fff}#stepbar{background:#f1eee7}
-.load{background:var(--bg)}.load b{color:var(--ink)}.load .bar{background:#e6e2d8}
-.mk{font-size:13px;color:var(--mute);margin:48px 0 8px}
-.ex{max-width:560px;margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 12px 40px rgba(29,28,25,.07)}
-.exh{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}.exh span{color:var(--mute);font-size:13px}
-.exs{display:flex;height:44px;margin-bottom:12px;border-radius:6px;overflow:hidden}.exs i{flex:1}
-.exr{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
-.st2{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:40px}.st2 div{padding:22px 12px 0 0}.st2 b{display:block;font-size:clamp(30px,4.4vw,56px);line-height:1}.st2 span{color:var(--mute);font-size:14px}
-@media(max-width:700px){.st2{grid-template-columns:repeat(2,1fr);gap:8px}}
-.card u{text-decoration:none;color:var(--acc);margin-right:6px;font-weight:700}
-.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cmp2>div{border:1px solid var(--line);border-radius:12px;padding:20px;background:#fff}.cmp2 .on{background:#eef3ee;border-color:var(--acc)}.cmp2 h3{margin:0 0 8px}.cmp2 ul{margin:0;padding-left:18px;color:var(--mute);line-height:1.8}
-@media(max-width:700px){.cmp2{grid-template-columns:1fr}}
-.faq details{border-top:1px solid var(--line);padding:16px 0}.faq details:last-child{border-bottom:1px solid var(--line)}.faq summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px}.faq summary::after{content:'+';color:var(--acc)}.faq details[open] summary::after{content:'–'}.faq p{margin:10px 0 0;color:var(--mute);max-width:64ch}
-.cta2{margin:56px 0 8px;padding:36px;border-radius:14px;background:var(--ink);color:#faf8f4}.cta2 .sec{color:#faf8f4;margin-bottom:18px}.cta2 .btn{background:#faf8f4;color:var(--ink)}
-.ft{display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between;padding:28px clamp(16px,4vw,48px) 40px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}.ft a{color:var(--mute);margin-right:14px;text-decoration:none}.ft a:hover{color:var(--ink)}
-</style>
-</head>
-<body>
-<div class='load' id='load'><b>COLOUR ENGINE</b><div class='bar'><div id='bf'></div></div><span class='small' id='lp'>Mixing the palette… 0%</span></div>
-<div class='top'><a class='logo' href='#home'>Colour <em>Engine</em></a><nav role="tablist" id="tabs"></nav><button class='btn' id='cta'>Build new studio →</button></div>
-<header>
-<div class='kick'><span>// free colour tool</span><span>runs in your browser</span></div><h1>Pick one colour. Get a full set that <em>works.</em></h1>
-<p>Colour Engine turns one colour you like into a complete colour set for your website, app or poster. It checks that your text is easy to read, makes matching gradients, and gives you files ready to hand over.</p>
-<div class='badges'><span>Free</span><span>No sign-up</span><span>Works in your browser</span></div><div id='strip'></div><div class='ctas'><button class='btn' id='go1'>Build new studio →</button><button class='btn alt' id='go2'>Explore the tools</button></div><div class='ex'><div class='exh'><b>Example kit</b><span>one blue, checked for you</span></div><div class='exs'><i style='background:#dbeafe'></i><i style='background:#93c5fd'></i><i style='background:#3b82f6'></i><i style='background:#1d4ed8'></i><i style='background:#1e3a8a'></i></div><div class='exr'><span class='chip ok'>Pass</span><span>#1d4ed8 text on white, 6.7:1</span></div><div class='exr'><span class='chip no'>Fix</span><span>#3b82f6 text on white is 3.7:1. Use #2563eb (5.2:1)</span></div><div class='exr'><span class='chip ok'>Pass</span><span>#93c5fd text on a dark surface, 10.6:1</span></div></div><div class='st2'><div><b>11</b><span>shades from one colour</span></div><div><b>8</b><span>files you can download</span></div><div><b>0</b><span>sign-ups needed</span></div><div><b>100%</b><span>runs in your browser</span></div></div></header><div class='mq' aria-hidden='true'><div><span>Palette</span><span>Contrast</span><span>Gradient</span><span>Poster</span><span>Document</span><span>Palette</span><span>Contrast</span><span>Gradient</span><span>Poster</span><span>Document</span><span>Palette</span><span>Contrast</span><span>Gradient</span><span>Poster</span><span>Document</span><span>Palette</span><span>Contrast</span><span>Gradient</span><span>Poster</span><span>Document</span></div></div>
-
-<svg width='0' height='0' style='position:absolute' aria-hidden='true'><filter id='f-p'><feColorMatrix type='matrix' values='.152 1.053 -.205 0 0 .115 .786 .099 0 0 -.004 -.048 1.052 0 0 0 0 0 1 0'/></filter><filter id='f-d'><feColorMatrix type='matrix' values='.367 .861 -.228 0 0 .28 .673 .047 0 0 -.012 .043 .969 0 0 0 0 0 1 0'/></filter><filter id='f-t'><feColorMatrix type='matrix' values='1.256 -.077 -.179 0 0 -.078 .931 .148 0 0 .005 .691 .304 0 0 0 0 0 1 0'/></filter></svg><input type='color' id='hexed' style='position:absolute;opacity:0;width:0;height:0' aria-hidden='true' tabindex='-1'>
-<div id='stepbar' hidden></div>
-<main>
-<section id='t-home'><div class='mk'>// how it works</div><h2 class='sec'>Three steps. About three minutes.</h2><div class='cards'><div class='card'><b><u>[ I ]</u> Pick a colour</b><span>Choose any colour you like. We make 11 lighter and darker versions of it.</span></div><div class='card'><b><u>[ II ]</u> We check it</b><span>We test that your text is easy to read on light, dark and picture backgrounds.</span></div><div class='card'><b><u>[ III ]</u> Download your kit</b><span>Get files for your website, a printable report and ready-made gradients.</span></div></div><div class='mk'>// the tools</div><h2 class='sec'>Or use one tool at a time</h2><div class='cards'><a class='card' href='#palette'><b>Colours</b><span>Make a full colour set from one colour.</span></a><a class='card' href='#contrast'><b>Readability</b><span>Check if text is easy to read.</span></a><a class='card' href='#grad'><b>Gradients</b><span>Smooth colour blends from your palette.</span></a><a class='card' href='#poster'><b>On images</b><span>Check text placed on a photo or poster.</span></a><a class='card' href='#doc'><b>Report</b><span>A document describing your colours.</span></a></div><div class='mk'>// why use it</div><h2 class='sec'>Less guessing, fewer tools</h2><div class='cmp2'><div><h3>Usually</h3><ul><li>Shades picked by eye look uneven</li><li>Readability checked on a separate website</li><li>Gradients turn muddy in the middle</li><li>Colours live in a chat or a screenshot</li></ul></div><div class='on'><h3>With Colour Engine</h3><ul><li>Even steps from light to dark</li><li>Text checked in light mode, dark mode and on pictures</li><li>Smooth gradients made from your own colours</li><li>One report and ready files to hand over</li></ul></div></div>
-<div class='mk'>// questions</div><h2 class='sec'>Questions people ask first</h2><div class='faq'><details><summary>Do I need design experience?</summary><p>No. Pick a colour and follow the four steps. Each step tells you in plain words what to do.</p></details><details><summary>Is it free?</summary><p>Yes. There is no account and nothing to pay.</p></details><details><summary>Where is my work stored?</summary><p>Only in your own browser. Nothing is uploaded, not even your images. Use Project file in your kit to save your work and load it later.</p></details><details><summary>What does readable mean?</summary><p>People with normal eyesight can read the text without strain. We measure it with a contrast score. Normal text needs at least 4.5 to 1, and big text needs 3 to 1.</p></details><details><summary>What do I get at the end?</summary><p>A colour file for websites, Tailwind colours, design tokens, a colour sheet, a report as a web page or PDF, a gradient image and a project file.</p></details><details><summary>Does it work on a phone?</summary><p>Yes. Viewing and small edits work well. A bigger screen is easier for longer work.</p></details></div>
-<div class='cta2'><h2 class='sec'>Ready? Build your colour kit in about three minutes.</h2><button class='btn' id='go3'>Build new studio →</button></div>
-</section>
-<section id="t-palette"><h2 class='sec'>Pick your colours</h2><p class='lead'>Choose a main colour. We make 11 lighter and darker versions you can use anywhere. Press Save colour to keep it.</p>
-<div class="row">
-<label>Color name<input id="cname" value="primary" size="10"></label>
-<label>Base color<input type="color" id="cpick" value="#3b82f6"></label>
-<label>Hex, rgb(), hsl() or oklch()<input id="ctext" value="#3b82f6" size="22"></label>
-<label>Mode<select id="mode"><option value="full">Full scale</option><option value="tints">Tints only</option><option value="shades">Shades only</option><option value="tones">Tones only</option></select></label>
-<button class="btn" id="add">Save color</button>
-</div>
-<p class="small" id="perr" role="alert"></p>
-<div class="scale" id="scale"></div><div id="harm" class="small" style="margin:10px 0"></div>
-<p class="small">Click a swatch to copy its hex. A dot marks a step that was outside sRGB and got its chroma reduced.</p>
-<div class="set"><h2>Saved colors</h2><div id="saved"></div></div>
-<div class="set adv"><h2>Export</h2>
-<div class="row"><label>Format<select id="fmt"><option value="css">CSS variables</option><option value="tw">Tailwind config</option><option value="json">JSON tokens</option><option value="scss">SCSS</option></select></label><button class="btn alt" id="copyexp">Copy export</button><button class="btn alt" id="swsvg">SVG swatch sheet</button><button class="btn alt" id="pjson">Download project</button><label>Load project<input type='file' id='pimp' accept='.json,application/json'></label></div>
-<textarea id="exp" readonly style="min-height:200px"></textarea></div>
-</section>
-
-<section id="t-contrast" hidden><h2 class='sec'>Is my text easy to read?</h2><p class='lead'>Pick a text colour and a background. Green means people can read it comfortably. If it fails, we suggest a fix.</p>
-<div class="set"><h2>Pair checker</h2>
-<div class="row"><label>Text<input type="color" id="fg" value="#1e3a8a"></label><label>Background<input type="color" id="bg" value="#ffffff"></label>
-<label>Light surface<input type="color" id="sl" value="#ffffff"></label><label>Dark surface<input type="color" id="sd" value="#0b0f19"></label></div>
-<div id="pair"></div></div>
-<div class='set adv'><h2>Color-blindness preview</h2><div class='row'><label>Simulate (applies to the whole page)<select id='cb'><option value=''>Normal vision</option><option value='p'>Protanopia</option><option value='d'>Deuteranopia</option><option value='t'>Tritanopia</option></select></label></div></div>
-<div class="set"><h2>Live preview</h2><div class="row" style="align-items:stretch" id="live"></div></div>
-<div class="set adv"><h2>Contrast matrix</h2><p class="small">Every step of every saved color against white, black and your two surfaces. Green = passes AA for normal text (4.5:1).</p><div class="tw" id="matrix"></div></div>
-</section>
-
-<section id="t-grad" hidden><h2 class='sec'>Matching gradients</h2><p class='lead'>Smooth colour blends made from your palette. Click one to select it, then change its angle or colours.</p>
-<div class="row"><label>Interpolation<select id="space"><option value="oklch">OKLCH</option><option value="oklab">OKLab</option><option value="srgb">sRGB</option></select></label>
-<label>Type<select id="gtype"><option>linear</option><option>radial</option><option>conic</option></select></label>
-<button class="btn" id="regen">Generate 12 samples</button><label style='flex-direction:row;align-items:center;gap:6px'><input type='checkbox' id='smooth'>Smooth midpoints</label></div>
-<div class="gr" id="grads"></div>
-<div class="set adv" style="margin-top:18px"><h2>Compare interpolation spaces</h2><div class="cmp" id="cmp"></div><p class="small">Same stops, three spaces. sRGB often goes gray in the middle.</p></div>
-<div class='set adv'><h2>Edit selected gradient</h2><div class='row'><label>Angle<input type='range' id='gang' min='0' max='360' value='135'></label><label>Easing<select id='ease'><option value='lin'>Linear</option><option value='in'>Ease in</option><option value='out'>Ease out</option><option value='io'>Ease in-out</option></select></label><label>Stops<span id='gstops' style='display:flex;gap:4px'></span></label><label style='flex-direction:row;align-items:center;gap:6px'><input type='checkbox' id='noise'>Noise texture</label><label style='flex-direction:row;align-items:center;gap:6px'><input type='checkbox' id='mesh'>Mesh style</label></div><div class='row'><label>Text color on gradient<input type='color' id='gtc' value='#ffffff'></label><span id='gtr'></span></div></div>
-<div class="set"><h2>Selected gradient CSS</h2><textarea id="gcss" readonly style="min-height:70px"></textarea><div class="row" style="margin-top:8px"><button class="btn alt" id="copyg">Copy CSS</button><button class="btn alt" id="gsvgb">Download SVG</button><button class="btn alt" id="gpngb">Download PNG</button></div></div>
-</section>
-
-<section id='t-poster' hidden><h2 class='sec'>Text on a picture</h2><p class='lead'>Upload a photo, then click or drag on it to place your text. We tell you if it is readable and how much dark or light overlay to add.</p><div class='row'><label>Background image<input type='file' id='pimg' accept='image/*'></label><label>Text color<input type='color' id='pt' value='#ffffff'></label><label>Left %<input type='range' id='px' min='0' max='95' value='10'></label><label>Top %<input type='range' id='py' min='0' max='95' value='60'></label><label>Width %<input type='range' id='pw' min='5' max='100' value='80'></label><label>Height %<input type='range' id='ph' min='5' max='100' value='20'></label><label>Scrim %<input type='range' id='ps' min='0' max='95' value='0'></label></div><canvas id='pc' width='10' height='10' style='max-width:100%;border-radius:8px'></canvas><div id='pres' class='set' style='margin-top:14px'>Upload an image, then move the text box over the area where text will sit.</div></section>
-<section id="t-doc" hidden><h2 class='sec'>Your report</h2><p class='lead'>A document that explains your colours. Copy it, or download it as a web page, Markdown or PDF.</p>
-<div class="row"><button class="btn" id="copydoc">Copy Markdown</button><button class="btn alt" id="dmd">Download Markdown</button><button class="btn alt" id="dhtml">Download HTML</button><button class="btn alt" id="dpdf">Save as PDF</button><span class="small" id="dmsg"></span></div>
-<p class="small">Edit the description for each color in the Palette tab list. The document updates automatically.</p>
-<textarea id="doc"></textarea>
-</section>
-<section id='t-kit' hidden><h2 class='sec'>Your kit is ready</h2><p class='lead'>Click what you want to download. Everything is made from the colours you chose.</p><div class='cards'><button class='card' data-k='css'><b>Colour file (CSS)</b><span>Paste into any website.</span></button><button class='card' data-k='tw'><b>Tailwind colours</b><span>For projects that use Tailwind.</span></button><button class='card' data-k='json'><b>Design tokens (JSON)</b><span>For design and developer tools.</span></button><button class='card' data-k='svg'><b>Colour sheet (SVG)</b><span>A picture of all your colours.</span></button><button class='card' data-k='html'><b>Report (web page)</b><span>Colours, readability and gradients.</span></button><button class='card' data-k='pdf'><b>Report (PDF)</b><span>Opens the print window. Choose Save as PDF.</span></button><button class='card' data-k='png'><b>Gradient image (PNG)</b><span>The gradient you selected.</span></button><button class='card' data-k='proj'><b>Project file</b><span>Save your work and load it again later.</span></button></div></section>
-<label class='advt'><input type='checkbox' id='adv'> Show advanced tools</label>
-<div class='pager'><button id='pprev'>← Prev</button><span id='pcount'>01 / 05</span><button id='pnext'>Next →</button></div></main><footer class='ft'><span>© Colour Engine. A free colour tool that runs in your browser.</span><span><a href='#home'>home</a><a href='#palette'>colours</a><a href='#contrast'>readability</a><a href='#grad'>gradients</a><a href='#poster'>on images</a><a href='#doc'>report</a><a href='#home'>back to top</a></span></footer>
-
+:root{--p:#F2E8D5;--s:#1F3A5F;--a:#B23A25;--oa:#fff;--sf:#FBF6EA;--tx:#1B2433;--mu:#4F5A73;--ln:#CDBF9F;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--p:#12182B;--s:#7FA3C7;--a:#F26B4E;--oa:#12182B;--sf:#1B2440;--tx:#ECEBE6;--mu:#A9B3C9;--ln:#323D60;color-scheme:dark}}
+:root[data-theme=dark]{--p:#12182B;--s:#7FA3C7;--a:#F26B4E;--oa:#12182B;--sf:#1B2440;--tx:#ECEBE6;--mu:#A9B3C9;--ln:#323D60;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--p);color:var(--tx);font:400 16px/1.55 'DM Sans',system-ui,sans-serif}
+body::before{content:'';position:fixed;inset:0;z-index:-1;opacity:.23;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3,.logo{font-family:'Shippori Mincho',Georgia,serif;color:var(--s);margin:0 0 .4em;line-height:1.1}
+h1{font-size:clamp(34px,6vw,64px);font-weight:800}h2{font-size:clamp(24px,3.4vw,36px)}h3{font-size:19px;margin-top:1.4em}
+a{color:inherit}.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--a);color:var(--oa);padding:8px 12px;z-index:50}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:18px;padding:10px clamp(16px,4vw,48px);background:var(--s);color:var(--p)}
+.nav .logo{color:var(--p);font-size:22px;margin:0;text-decoration:none;font-weight:800}.nav nav{flex:1;display:flex;gap:6px}
+.nav nav a{color:var(--p);text-decoration:none;padding:8px 12px;border-bottom:3px solid transparent}.nav nav a[aria-current=page]{border-color:var(--p);font-weight:700}
+main{padding:28px clamp(16px,4vw,48px) 60px;max-width:1180px;margin:auto}main:focus{outline:none}
+.btn{font:700 15px 'DM Sans',sans-serif;background:var(--a);color:var(--oa);border:2px solid var(--a);padding:11px 18px;cursor:pointer;border-radius:6px}.btn.ghost{background:transparent;color:inherit;border-color:currentColor}.btn.sm{padding:6px 10px;font-size:13px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;padding:20px 0 40px}.hero p{font-size:19px;max-width:44ch}
+.art{width:100%;height:auto;border:2.5px solid var(--tx);background:var(--sf)}.art g{stroke:var(--tx);stroke-width:2.5;stroke-linejoin:round}
+.seed{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:20px 0}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--mu)}
+input,select{font:inherit;color:var(--tx);background:var(--sf);border:2px solid var(--ln);padding:8px 10px;border-radius:6px}input[type=color]{padding:2px;height:40px;width:54px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.box{background:var(--sf);border:2px solid var(--tx);padding:20px}.box h3{margin-top:0}
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--s);margin-bottom:20px}.tabs button{font:700 16px 'DM Sans';background:none;border:0;padding:12px 18px;color:var(--mu);cursor:pointer}.tabs button[aria-selected=true]{background:var(--s);color:var(--p)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.card{background:var(--sf);border:2px solid var(--tx)}.sw{height:70px;border-bottom:2px solid var(--tx)}
+.ci{padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ci b{text-transform:capitalize;flex:1}.ci label{flex-direction:row;align-items:center;font-weight:500}
+.vr{padding:0 12px 12px;font-size:12px;color:var(--mu)}.vr div{display:flex;align-items:center;gap:6px;margin-top:4px}.vr span{width:44px}.vr i{flex:1;height:18px;border:1px solid var(--tx)}
+.hr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.hr b{width:140px}.hr button{width:60px;height:36px;border:2px solid var(--tx);cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--ln);padding:6px 8px;text-align:left}.tw{overflow-x:auto}
+.ok{font-weight:700}.pv{padding:22px;border:2px solid var(--tx);font-size:22px;font-weight:700;margin:12px 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.g{height:120px;border:2px solid var(--tx);margin:8px 0}code{font:13px ui-monospace,monospace;word-break:break-all}
+.pvd{width:100%;height:520px;border:2px solid var(--tx);background:#fff}.sr{position:absolute;left:-999px}
+@media(max-width:800px){.hero,.three{grid-template-columns:1fr}.nav{flex-wrap:wrap}}
+@media print{body::before{display:none}}
+</style></head><body>
+<a class="skip" href="#home" id="skip">Skip to content</a>
+<header class="nav"><a class="logo" href="#home">Colour Engine</a><nav aria-label="Main"><a href="#home" data-p="home">Home</a><a href="#studio" data-p="studio">Studio</a><a href="#downloads" data-p="downloads">Downloads</a></nav><button class="btn ghost" id="th" aria-label="Change theme">Theme: system</button></header>
+<main id="main" tabindex="-1">
+<section id="p-home"><div class="hero"><div><h1>One colour in. A whole design system out.</h1><p>Pick a seed colour. Get a palette, readable text pairs, four matching gradients and a design document you can hand over. Free, no account.</p>
+<div class="seed"><label>Seed colour<input type="color" id="hs" value="#2d6cb0"></label><label>Hex<input id="ht" size="9" value="#2D6CB0"></label><button class="btn" data-act="open">Open the studio</button></div></div>
+<svg class="art" id="art" viewBox="0 0 420 300" role="img" aria-label="Isometric blocks in your palette colours above woodblock-style waves and clouds"></svg></div>
+<div class="three"><div class="box"><h3>Palette</h3><p>Personality, neutrals and semantic colours, each with tints, tones and shades. Lock what you like.</p></div><div class="box"><h3>Contrast</h3><p>Every colour scored out of 10 on light and dark backgrounds, with a pass or fail label and a fix.</p></div><div class="box"><h3>Gradients</h3><p>Four gradients with four stops each, mixed so the middle never turns muddy.</p></div></div>
+<h2 style="margin-top:40px">A sample design document</h2><div class="box" id="sample"></div>
+<p style="margin-top:30px"><button class="btn" data-act="open">Start with your colour</button></p></section>
+<section id="p-studio" hidden><h1>Studio</h1>
+<div class="seed"><label>Seed colour<input type="color" id="sp" value="#2d6cb0"></label><label>Hex, rgb() or oklch()<input id="st" size="22"></label><label>Personality<select id="pre"><option>calm</option><option>bold</option><option>playful</option><option>elegant</option><option>earthy</option></select></label><span id="serr" role="alert"></span></div>
+<div class="tabs" role="tablist"><button role="tab" data-tab="palette">Palette</button><button role="tab" data-tab="contrast">Contrast</button><button role="tab" data-tab="grad">Gradients</button></div>
+<div id="t-palette"><div id="pal"></div><h3>Harmony suggestions</h3><div id="harm"></div><div class="bar" data-bar="palette"></div></div>
+<div id="t-contrast" hidden><h2>Check a pair</h2><div class="seed"><label>Text<input type="color" id="fgc"></label><label>Background<input type="color" id="bgc"></label><label>Start from<select id="mode"><option value="light">Light mode</option><option value="dark">Dark mode</option></select></label></div><div id="pair"></div><h2 style="margin-top:30px">Every colour, light and dark</h2><div class="tw" id="ct"></div><div class="bar" data-bar="contrast"></div></div>
+<div id="t-grad" hidden><div id="gr"></div><div class="bar" data-bar="grad"></div></div></section>
+<section id="p-downloads" hidden><h1>Downloads</h1><div class="seed"><label>Tailwind<select id="twv"><option value="4">v4 (@theme)</option><option value="3">v3 (config)</option></select></label><label>Image size<select id="scl"><option value="1">1x</option><option value="2">2x</option></select></label></div>
+<div class="bar" id="dlb"></div><h2>Preview</h2><iframe class="pvd" id="pvd" title="Design document preview"></iframe></section>
+</main>
 <script>
-const $=s=>document.querySelector(s);
-const STEPS=[50,100,200,300,400,500,600,700,800,900,950];
-const LT=[.975,.94,.88,.80,.72,.63,.54,.45,.36,.27,.19];
-let colors=[],cur=null,surf={light:'#ffffff',dark:'#0b0f19'},grads=[],sel=0;
-/* ---- color math (OKLCH) ---- */
-const lin=c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4, del=c=>c<=.0031308?12.92*c:1.055*c**(1/2.4)-.055;
-function hex2rgb(h){h=h.replace('#','');if(h.length==3)h=[...h].map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(h.substr(i,2),16)/255)}
-function rgb2hex(r){return '#'+r.map(v=>Math.round(Math.min(1,Math.max(0,v))*255).toString(16).padStart(2,'0')).join('')}
-function hex2lch(h){const [r,g,b]=hex2rgb(h).map(lin);
-const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
-const L=.2104542553*l+.793617785*m-.0040720468*s,a=1.9779984951*l-2.428592205*m+.4505937099*s,bb=.0259040371*l+.7827717662*m-.808675766*s;
-return {L,C:Math.hypot(a,bb),H:(Math.atan2(bb,a)*180/Math.PI+360)%360}}
-function lch2lin(L,C,H){const a=C*Math.cos(H*Math.PI/180),b=C*Math.sin(H*Math.PI/180);
-const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;
-return [4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s]}
-const inG=v=>v.every(x=>x>=-.0005&&x<=1.0005);
-function lch2hex(L,C,H){let c=C,clipped=false;let v=lch2lin(L,c,H);while(!inG(v)&&c>0){c-=.004;clipped=true;v=lch2lin(L,Math.max(c,0),H)}
-return {hex:rgb2hex(v.map(del)),clipped}}
-function parse(t){t=t.trim();let m;
-if(/^#?[0-9a-f]{3}$|^#?[0-9a-f]{6}$/i.test(t))return hex2lch(t[0]=='#'?t:'#'+t);
-if(m=t.match(/^rgb\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)\s*\)$/i))return hex2lch(rgb2hex([m[1]/255,m[2]/255,m[3]/255]));
-if(m=t.match(/^oklch\(\s*([\d.]+)(%?)[ ,]+([\d.]+)[ ,]+([\d.]+)/i)){const L=+m[1]/(m[2]?100:1);return {L,C:+m[3],H:+m[4]}}
-if(m=t.match(/^hsl\(\s*([\d.]+)[ ,]+([\d.]+)%[ ,]+([\d.]+)%/i)){const h=+m[1],s=m[2]/100,l=m[3]/100,f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l);return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return hex2lch(rgb2hex([f(0),f(8),f(4)]))}
-return null}
-function lum(h){const [r,g,b]=hex2rgb(h).map(lin);return .2126*r+.7152*g+.0722*b}
-function ratio(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
-function fix(fg,bg,target){const o=hex2lch(fg),bl=lum(bg)>.18;let lo=bl?0:o.L,hi=bl?o.L:1,best=null;
-for(let i=0;i<24;i++){const mid=(lo+hi)/2,h=lch2hex(mid,o.C,o.H).hex;if(ratio(h,bg)>=target){best=h;if(bl)lo=mid;else hi=mid}else{if(bl)hi=mid;else lo=mid}}
-if(bl&&best){/* we searched upward from dark; walk to closest to original */}
-return best}
-function fixNearest(fg,bg,t){const o=hex2lch(fg),dir=lum(bg)>.18?-1:1;for(let d=0;d<=1;d+=.004){const L=o.L+dir*d;if(L<0||L>1)break;const h=lch2hex(L,o.C,o.H).hex;if(ratio(h,bg)>=t)return h}return null}
-function scaleFor(base,mode){return STEPS.map((s,i)=>{let L=LT[i],C;const tp=1-Math.abs(L-.62)/.55;
-if(mode=='tones'){L=base.L;C=base.C*(1-i/10)}
-else{C=base.C*Math.max(.25,Math.min(1.05,tp+.15))}
-if(mode=='tints'&&L<base.L)L=base.L;if(mode=='shades'&&L>base.L)L=base.L;
-const r=lch2hex(L,C,base.H);return {step:s,hex:r.hex,clipped:r.clipped}})}
-/* ---- state ---- */
-function curBase(){return parse($('#ctext').value)}
-function renderScale(){const b=curBase(),e=$('#perr');
-if(!b){e.textContent='Could not read that color. Use #3b82f6, rgb(59 130 246) or oklch(0.62 0.19 260).';return}
-e.textContent='';cur={name:$('#cname').value||'color',base:b,mode:$('#mode').value,scale:scaleFor(b,$('#mode').value)};
-$('#scale').innerHTML=cur.scale.map(s=>`<button class="sw" style="background:${s.hex};color:${lum(s.hex)>.3?'#111':'#fff'}" data-h="${s.hex}"><b>${s.step}${s.clipped?' •':''}</b>${s.hex}</button>`).join('')}
-function ctxt(h){return lum(h)>.3?'#111':'#fff'}
-function renderSaved(){$('#saved').innerHTML=colors.length?colors.map((c,i)=>`<div style="margin-bottom:14px"><div class="row" style="margin-bottom:6px"><b>${c.name}</b><label style="flex:1;min-width:200px">Usage description<input data-i="${i}" class="desc" value="${c.desc.replace(/"/g,'&quot;')}"></label><button class="btn alt" data-del="${i}">Remove</button></div><div class="scale">${c.scale.map(s=>`<div class="sw" style="min-height:44px;background:${s.hex};color:${ctxt(s.hex)}"><b>${s.step}</b></div>`).join('')}</div></div>`).join(''):'<p class="small">No saved colors yet. Pick a base color above and press Save color. Add primary, secondary, accent and neutral.</p>'}
-function all(){return colors.length?colors:(cur?[{name:cur.name,scale:cur.scale,desc:'',base:cur.base}]:[])}
-function toks(){const o={};all().forEach(c=>c.scale.forEach(s=>o[`${c.name}-${s.step}`]=s.hex));return o}
-function renderExport(){const t=toks(),f=$('#fmt').value;let s='';
-if(f=='css')s=':root{\n'+Object.entries(t).map(([k,v])=>`  --${k}: ${v};`).join('\n')+'\n}';
-else if(f=='scss')s=Object.entries(t).map(([k,v])=>`$${k}: ${v};`).join('\n');
-else if(f=='json')s=JSON.stringify(Object.fromEntries(Object.entries(t).map(([k,v])=>[k,{value:v,type:'color'}])),null,2);
-else{const o={};all().forEach(c=>{o[c.name]={};c.scale.forEach(x=>o[c.name][x.step]=x.hex)});s='module.exports = {\n  theme: { extend: { colors: '+JSON.stringify(o,null,2).replace(/\n/g,'\n  ')+' } }\n}'}
-$('#exp').value=s}
-/* ---- contrast ---- */
-function grade(r){const g=(t,l)=>`<span class="chip ${r>=t?'ok':'no'}">${l} ${r>=t?'pass':'fail'}</span>`;return g(4.5,'AA text')+' '+g(3,'AA large')+' '+g(3,'UI')+' '+g(7,'AAA text')}
-function renderPair(){const fg=$('#fg').value,bg=$('#bg').value,r=ratio(fg,bg);let h=`<p style="padding:16px;border-radius:8px;background:${bg};color:${fg};font-size:20px;font-weight:700;margin:0 0 10px">Sample text on this background</p><p><b>${r.toFixed(2)}:1</b> &nbsp; ${grade(r)} <span class='chip' style='background:var(--line)'>APCA Lc ${apca(fg,bg).toFixed(0)}</span></p>`;
-if(r<4.5){const f=fixNearest(fg,bg,4.5);h+=f?`<p>Nearest passing color: <b>${f}</b> (${ratio(f,bg).toFixed(2)}:1) <span style="display:inline-block;width:18px;height:18px;vertical-align:middle;background:${f};border-radius:4px"></span> <button class="btn alt" id="applyfix" data-f="${f}">Use it</button></p>`:'<p>No lightness change of this color reaches 4.5:1 on this background.</p>'}
-$('#pair').innerHTML=h;
-const main=all()[0];const acc=main?main.scale[5].hex:'#3b82f6';
-$('#live').innerHTML=['light','dark'].map(k=>{const s=surf[k],ink=ratio('#111111',s)>ratio('#ffffff',s)?'#111111':'#ffffff',a=main?(fixNearest(main.scale[5].hex,s,4.5)||acc):acc;
-return `<div class="prev" style="background:${s};color:${ink}"><b>${k} mode</b><span style="color:${a}">Accent text ${ratio(a,s).toFixed(1)}:1</span><button style="background:${a};color:${ratio('#fff',a)>ratio('#000',a)?'#fff':'#000'};border:0">Button</button><input placeholder="Input field" style="background:transparent;color:${ink};border:1px solid ${ink}"><div style="border:1px solid ${ink}55;border-radius:8px;padding:10px">Card content</div></div>`}).join('')}
-function renderMatrix(){const bgs=[['white','#ffffff'],['black','#000000'],['light','surf.light'],['dark','surf.dark']].map(([n,v])=>[n,v.startsWith('surf')?surf[v.split('.')[1]]:v]);
-let h='<table><tr><th>Color</th>'+bgs.map(b=>`<th>${b[0]}</th>`).join('')+'</tr>';
-all().forEach(c=>c.scale.forEach(s=>{h+=`<tr><td><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${s.hex};vertical-align:middle"></span> ${c.name}-${s.step}</td>`+bgs.map(b=>{const r=ratio(s.hex,b[1]);return `<td><span class="chip ${r>=4.5?'ok':'no'}">${r.toFixed(1)}</span></td>`}).join('')+'</tr>'}));
-$('#matrix').innerHTML=all().length?h+'</table>':'<p class="small">Create a palette first.</p>'}
-/* ---- gradients ---- */
-function gcss(g,space){const sp=space==='srgb'?'':` in ${space}`;const st=smooth(g.stops).join(', ');
-if(g.type=='radial')return `radial-gradient(circle${sp}, ${st})`;if(g.type=='conic')return `conic-gradient(from 0deg${sp}, ${st})`;return `linear-gradient(${g.angle}deg${sp}, ${st})`}
-function genGrads(){const cs=all();if(!cs.length){grads=[];return}const rnd=a=>a[Math.floor(Math.random()*a.length)];const out=[];
-const pick=(c,i)=>c.scale[i].hex;
-for(let i=0;i<12;i++){const c=cs[i%cs.length],c2=cs[(i+1)%cs.length],b=c.base,ang=[90,120,135,160,45][i%5];let rule,stops;
-if(i%4==0){rule='Tint to shade';stops=[pick(c,1),pick(c,5),pick(c,9)]}
-else if(i%4==1){rule='Analogous';const o=[lch2hex(b.L,b.C,(b.H+30)%360).hex,lch2hex(b.L,b.C,(b.H+330)%360).hex];stops=[o[1],c.scale[5].hex,o[0]]}
-else if(i%4==2){rule='Complementary';stops=[pick(c,4),lch2hex(b.L,b.C,(b.H+180)%360).hex]}
-else{rule='Multi-stop';stops=[pick(c,2),pick(c,4),pick(c,6),pick(c,8)];if(c2!==c)stops.splice(2,0,pick(c2,5))}
-out.push({type:$('#gtype').value,angle:ang,stops,rule})}
-grads=out;sel=0}
-function renderGrads(){const sp=$('#space').value;
-$('#grads').innerHTML=grads.length?grads.map((g,i)=>`<button class="g" data-g="${i}" style="background:${gcss(g,sp)};${i==sel?'outline:3px solid var(--acc);outline-offset:2px':''}">${g.rule}</button>`).join(''):'<p class="small">Create a palette first, then press Generate.</p>';
-const g=grads[sel];if(g){$('#cmp').innerHTML=['srgb','oklab','oklch'].map(s=>`<div style="background:${gcss({...g,type:'linear',angle:90},s)}">${s}</div>`).join('');$('#gcss').value='background: '+gcss(g,sp)+';'}else{$('#cmp').innerHTML='';$('#gcss').value=''}}
-/* ---- document ---- */
-function renderDoc(){const cs=all();const L=[];L.push('# Design Document\n');
-L.push('## Palette\n');cs.forEach(c=>{const m=c.scale[5],ch=c.base;L.push(`### ${c.name}\n- Base: ${rgb2hex(lch2lin(ch.L,ch.C,ch.H).map(del))} | oklch(${ch.L.toFixed(3)} ${ch.C.toFixed(3)} ${ch.H.toFixed(0)})\n- Main step (500): ${m.hex}\n- Usage: ${c.desc||'Describe where this color is used.'}\n`)});
-L.push('## Scales\n');cs.forEach(c=>L.push(`**${c.name}:** `+c.scale.map(s=>`${s.step} ${s.hex}`).join(', ')+'\n'));
-L.push(`## Accessibility\n\nSurfaces: light ${surf.light}, dark ${surf.dark}. AA text needs 4.5:1.\n`);
-L.push('| Token | Light | Dark | Result |\n|---|---|---|---|');
-cs.forEach(c=>c.scale.forEach(s=>{const a=ratio(s.hex,surf.light),b=ratio(s.hex,surf.dark);L.push(`| ${c.name}-${s.step} | ${a.toFixed(2)} | ${b.toFixed(2)} | ${a>=4.5&&b>=4.5?'AA both':a>=4.5?'AA light only':b>=4.5?'AA dark only':'Fails text'} |`)}));
-L.push('\n## Gradients\n');grads.slice(0,6).forEach((g,i)=>L.push(`${i+1}. ${g.rule}: \`background: ${gcss(g,$('#space').value)};\``));
-$('#doc').value=L.join('\n')}
-/* ---- wiring ---- */
-const TABS=[['palette','Palette'],['contrast','Contrast'],['grad','Gradients'],['poster','Poster'],['doc','Document']];
-$('#tabs').innerHTML=TABS.map(([k,n],i)=>`<button role="tab" data-t="${k}" aria-selected="${i==0}">${n}</button>`).join('');
-function show(k){TABS.forEach(([t])=>$('#t-'+t).hidden=t!=k);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==k));
-if(k=='contrast'){renderPair();renderMatrix()}if(k=='grad'){if(!grads.length)genGrads();renderGrads()}if(k=='doc'){if(!grads.length)genGrads();renderDoc()}}
-$('#tabs').onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
-$('#cpick').oninput=e=>{$('#ctext').value=e.target.value;renderScale();renderExport()};
-['ctext','mode','cname'].forEach(id=>$('#'+id).oninput=()=>{renderScale();renderExport()});
-$('#add').onclick=()=>{if(!cur)return;colors=colors.filter(c=>c.name!==cur.name);colors.push({...cur,desc:''});renderSaved();renderExport();grads=[]};
-$('#saved').onclick=e=>{const d=e.target.dataset.del;if(d!==undefined){colors.splice(+d,1);renderSaved();renderExport();grads=[]}};
-$('#saved').oninput=e=>{if(e.target.dataset.i!==undefined)colors[+e.target.dataset.i].desc=e.target.value};
-$('#scale').onclick=e=>{const b=e.target.closest('.sw');if(b)try{navigator.clipboard.writeText(b.dataset.h)}catch(_){}};
-$('#fmt').onchange=renderExport;
-const cp=(el,msg)=>{el.select();try{navigator.clipboard.writeText(el.value);if(msg)msg.textContent='Copied.'}catch(_){if(msg)msg.textContent='Select the text and copy it manually.'}};
-$('#copyexp').onclick=()=>cp($('#exp'));$('#copyg').onclick=()=>cp($('#gcss'));$('#copydoc').onclick=()=>cp($('#doc'),$('#dmsg'));
-['fg','bg'].forEach(id=>$('#'+id).oninput=renderPair);
-$('#sl').oninput=e=>{surf.light=e.target.value;renderPair();renderMatrix()};$('#sd').oninput=e=>{surf.dark=e.target.value;renderPair();renderMatrix()};
-$('#pair').onclick=e=>{if(e.target.id=='applyfix'){$('#fg').value=e.target.dataset.f;renderPair()}};
-$('#regen').onclick=()=>{genGrads();renderGrads()};
-['space','gtype'].forEach(id=>$('#'+id).onchange=()=>{if(id=='gtype')genGrads();renderGrads()});
-$('#grads').onclick=e=>{const b=e.target.closest('.g');if(b){sel=+b.dataset.g;renderGrads()}};
-const dl=(n,t,ty)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:ty}));a.download=n;a.click()};
-function save(){try{localStorage.setItem('ce1',JSON.stringify({colors,surfaces:surf}))}catch(_){}}
-document.addEventListener('input',save);document.addEventListener('click',()=>setTimeout(save,0));
-try{const d=JSON.parse(localStorage.getItem('ce1'));if(d&&d.colors){colors=d.colors;surf=d.surfaces||surf;$('#sl').value=surf.light;$('#sd').value=surf.dark}}catch(_){}
-$('#pimp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);colors=d.colors||[];surf=d.surfaces||surf;$('#sl').value=surf.light;$('#sd').value=surf.dark;renderSaved();renderExport();grads=[];save();$('#perr').textContent=''}catch(_){$('#perr').textContent='That file is not a valid project JSON.'}})};
-$('#pjson').onclick=()=>dl('project.json',JSON.stringify({colors,surfaces:surf},null,2),'application/json');
-function swsvg(){const cs=all();let s='';cs.forEach((c,r)=>c.scale.forEach((x,i)=>{s+=`<rect x='${i*80}' y='${r*100}' width='80' height='80' fill='${x.hex}'/><text x='${i*80+4}' y='${r*100+94}' font-size='11' font-family='sans-serif'>${c.name}-${x.step}</text>`}));return `<svg xmlns='http://www.w3.org/2000/svg' width='880' height='${cs.length*100}'>${s}</svg>`}
-$('#swsvg').onclick=()=>dl('swatches.svg',swsvg(),'image/svg+xml');
-function harmony(){const b=curBase();if(!b)return;const k={Complementary:[180],Analogous:[30,330],Triadic:[120,240],'Split-complementary':[150,210]};$('#harm').innerHTML=Object.entries(k).map(([n,a])=>n+': '+a.map(d=>{const h=lch2hex(b.L,b.C,(b.H+d)%360).hex;return `<button class='sw' style='display:inline-flex;min-height:28px;width:78px;background:${h};color:${ctxt(h)}' data-h2='${h}'>${h}</button>`}).join(' ')).join('<br>')+'<br>Click one to use it as the base color.'}
-$('#harm').onclick=e=>{const h=e.target.dataset.h2;if(h){$('#ctext').value=h;$('#cpick').value=h;renderScale();renderExport();harmony()}};
-['ctext','cpick'].forEach(id=>$('#'+id).addEventListener('input',harmony));
-function smooth(st){if(!$('#smooth').checked)return st;const o=[];for(let i=0;i<st.length-1;i++){const a=hex2lch(st[i]),b=hex2lch(st[i+1]);let dh=b.H-a.H;if(dh>180)dh-=360;if(dh<-180)dh+=360;for(let k=0;k<4;k++){const t=k/4;o.push(lch2hex(a.L+(b.L-a.L)*t,a.C+(b.C-a.C)*t,(a.H+dh*t+360)%360).hex)}}o.push(st[st.length-1]);return o}
-$('#smooth').onchange=renderGrads;
-function gdraw(g,W,H){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),st=smooth(g.stops);let gr;if(g.type=='radial')gr=c.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.hypot(W,H)/2);else if(g.type=='conic'&&c.createConicGradient)gr=c.createConicGradient(0,W/2,H/2);else{const a=(g.angle-90)*Math.PI/180,dx=Math.cos(a)*W/2,dy=Math.sin(a)*H/2;gr=c.createLinearGradient(W/2-dx,H/2-dy,W/2+dx,H/2+dy)}st.forEach((s,i)=>gr.addColorStop(i/(st.length-1),s));c.fillStyle=gr;c.fillRect(0,0,W,H);return cv}
-function gsvg(g){const st=smooth(g.stops),a=(g.angle-90)*Math.PI/180,x=Math.cos(a)/2,y=Math.sin(a)/2,s=st.map((c,i)=>`<stop offset='${i/(st.length-1)}' stop-color='${c}'/>`).join(''),d=g.type=='radial'?`<radialGradient id='g'>${s}</radialGradient>`:`<linearGradient id='g' x1='${.5-x}' y1='${.5-y}' x2='${.5+x}' y2='${.5+y}'>${s}</linearGradient>`;return `<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' viewBox='0 0 1200 630'><defs>${d}</defs><rect width='1200' height='630' fill='url(#g)'/></svg>`}
-$('#gsvgb').onclick=()=>grads[sel]&&dl('gradient.svg',gsvg(grads[sel]),'image/svg+xml');
-$('#gpngb').onclick=()=>grads[sel]&&gdraw(grads[sel],1200,630).toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='gradient.png';a.click()});
-let img=null,pres=null;
-$('#pimg').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{img=i;poster()};i.src=URL.createObjectURL(f)};
-['pt','px','py','pw','ph','ps'].forEach(id=>$('#'+id).oninput=poster);
-function poster(){if(!img)return;const cv=$('#pc'),c=cv.getContext('2d'),W=Math.min(720,img.width),H=Math.round(W*img.height/img.width);cv.width=W;cv.height=H;c.drawImage(img,0,0,W,H);const g=id=>+$('#'+id).value/100,x=Math.floor(g('px')*W),y=Math.floor(g('py')*H),w=Math.max(1,Math.min(Math.floor(g('pw')*W),W-x)),h=Math.max(1,Math.min(Math.floor(g('ph')*H),H-y)),sc=g('ps'),tc=$('#pt').value,d=c.getImageData(x,y,w,h).data,tl=lum(tc),scr=tl>.4?0:1;
-const st=s=>{const r=[];for(let i=0;i<d.length;i+=16){const p=[d[i],d[i+1],d[i+2]].map(v=>lin((v/255)*(1-s)+scr*s)),L=.2126*p[0]+.7152*p[1]+.0722*p[2];r.push((Math.max(L,tl)+.05)/(Math.min(L,tl)+.05))}r.sort((a,b)=>a-b);return {min:r[0],mean:r.reduce((a,b)=>a+b,0)/r.length,p5:r[Math.floor(r.length*.05)]}};
-const s0=st(sc);let need=null;for(let s=0;s<=.951;s+=.05){if(st(s).p5>=4.5){need=s;break}}
-c.fillStyle=`rgba(${scr*255},${scr*255},${scr*255},${sc})`;c.fillRect(x,y,w,h);c.strokeStyle='#fff';c.setLineDash([6,4]);c.strokeRect(x,y,w,h);c.fillStyle=tc;c.font=`700 ${Math.max(14,h*.4)}px Manrope,sans-serif`;c.textBaseline='middle';c.fillText('Sample headline',x+10,y+h/2,w-20);
-pres={...s0,need,sc};$('#pres').innerHTML=`<p><b>Worst case ${s0.min.toFixed(2)}:1</b>, average ${s0.mean.toFixed(2)}:1, 5th percentile ${s0.p5.toFixed(2)}:1 ${grade(s0.p5)}</p><p>${need===null?'No scrim up to 95% makes the 5th percentile pass. Pick a different text color.':need<.01?'Text already passes without a scrim.':`Suggested scrim: ${Math.round(need*100)}% ${scr?'white':'black'} overlay. Move the Scrim slider to preview it.`}</p>`}
-function docHTML(){if(!grads.length)genGrads();const cs=all(),rgb=h=>hex2rgb(h).map(v=>Math.round(v*255)).join(', ');let b='<h1>Design Document</h1><h2>Palette</h2>';
-cs.forEach(c=>{const m=c.scale[5],o=c.base;b+=`<h3>${c.name}</h3><p>Base oklch(${o.L.toFixed(3)} ${o.C.toFixed(3)} ${o.H.toFixed(0)}). Main step: ${m.hex}, rgb(${rgb(m.hex)}).<br>${c.desc||'Add a usage description.'}</p><div style='display:flex'>${c.scale.map(s=>`<div style='flex:1;height:64px;background:${s.hex};color:${ctxt(s.hex)};font-size:9px;padding:4px'><b>${s.step}</b><br>${s.hex}<br>${rgb(s.hex)}</div>`).join('')}</div>`});
-const pr=[];cs.forEach(c=>c.scale.forEach(s=>[['light',surf.light],['dark',surf.dark]].forEach(([k,bg])=>pr.push({t:`${c.name}-${s.step} on ${k}`,fg:s.hex,bg,r:ratio(s.hex,bg)}))));
-const chip=p=>`<span style='display:inline-block;padding:6px 10px;margin:3px;background:${p.bg};color:${p.fg};border:1px solid #ccc;font-size:12px'>${p.t} ${p.r.toFixed(1)}:1</span>`;
-b+=`<h2>Accessibility</h2><p>Light surface ${surf.light}, dark surface ${surf.dark}. AA text needs 4.5:1.</p><table><tr><th>Token</th><th>Light</th><th>Dark</th></tr>`+cs.map(c=>c.scale.map(s=>`<tr><td>${c.name}-${s.step}</td><td>${ratio(s.hex,surf.light).toFixed(2)}</td><td>${ratio(s.hex,surf.dark).toFixed(2)}</td></tr>`).join('')).join('')+'</table>';
-if(pres)b+=`<h3>Poster check</h3><p>Worst ${pres.min.toFixed(2)}:1, average ${pres.mean.toFixed(2)}:1, 5th percentile ${pres.p5.toFixed(2)}:1. Scrim: ${pres.need===null?'cannot fix with a scrim':Math.round(pres.need*100)+'%'}.</p>`;
-b+=`<h2>Do and don't</h2><p><b>Do</b></p>${pr.filter(p=>p.r>=4.5).slice(0,8).map(chip).join('')}<p><b>Don't</b></p>${pr.filter(p=>p.r<3).slice(0,8).map(chip).join('')}<h2>Gradients</h2>`+grads.slice(0,6).map(g=>`<div style='height:70px;border-radius:8px;background:${gcss(g,$('#space').value)}'></div><p><code>background: ${gcss(g,$('#space').value)};</code> Use for hero or banner backgrounds with large text.</p>`).join('');
-return `<!doctype html><meta charset='utf-8'><title>Design Document</title><style>body{font:14px/1.5 system-ui,sans-serif;max-width:900px;margin:30px auto;padding:0 16px}h2{margin-top:32px}table{border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:3px 10px;text-align:left}@page{size:A4;margin:14mm}</style>${b}`}
-$('#dmd').onclick=()=>{renderDoc();dl('design-document.md',$('#doc').value,'text/markdown')};
-$('#dhtml').onclick=()=>dl('design-document.html',docHTML(),'text/html');
-$('#dpdf').onclick=()=>{const w=window.open('','_blank');if(!w){$('#dmsg').textContent='Allow pop-ups, or download the HTML and print it.';return}w.document.write(docHTML());w.document.close();setTimeout(()=>w.print(),400)};
-function apca(t,b){const f=h=>{const [r,g,l]=hex2rgb(h);return .2126729*r**2.4+.7151522*g**2.4+.072175*l**2.4},cl=v=>v<.022?v+(.022-v)**1.414:v,Yt=cl(f(t)),Yb=cl(f(b));if(Yb>Yt){const s=(Yb**.56-Yt**.57)*1.14;return s<.1?0:(s-.027)*100}const s=(Yb**.65-Yt**.62)*1.14;return s>-.1?0:(s+.027)*100}
-$('#cb').onchange=e=>{$('main').style.filter=e.target.value?`url(#f-${e.target.value})`:''};
-const _rsc=renderScale;renderScale=function(){_rsc();if(cur)$('#strip').innerHTML=cur.scale.map(s=>`<i style='background:${s.hex}'></i>`).join('')};
-const _rs=renderSaved;renderSaved=function(){_rs();document.querySelectorAll('#saved .scale').forEach((el,ci)=>[...el.children].forEach((d,si)=>{d.dataset.ci=ci;d.dataset.si=si;d.style.cursor='pointer';d.title='Click to edit this swatch (it becomes locked)';if(colors[ci]&&colors[ci].scale[si].locked)d.firstChild.insertAdjacentText('beforeend',' (locked)')}))};
-$('#saved').addEventListener('click',e=>{const d=e.target.closest('.sw');if(!d||d.dataset.ci===undefined)return;const i=$('#hexed');i.dataset.ci=d.dataset.ci;i.dataset.si=d.dataset.si;i.value=colors[+d.dataset.ci].scale[+d.dataset.si].hex;i.click()});
-$('#hexed').onchange=e=>{const s=colors[+e.target.dataset.ci].scale[+e.target.dataset.si];s.hex=e.target.value;s.locked=true;s.clipped=false;renderSaved();renderExport();grads=[]};
-$('#add').onclick=()=>{if(!cur)return;const old=colors.find(c=>c.name===cur.name);if(old)cur.scale.forEach((s,i)=>{if(old.scale[i].locked){s.hex=old.scale[i].hex;s.locked=true}});colors=colors.filter(c=>c.name!==cur.name);colors.push({...cur,desc:old?old.desc:''});renderSaved();renderExport();grads=[]};
-const NOISE='url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27140%27%20height=%27140%27%3E%3Cfilter%20id=%27n%27%3E%3CfeTurbulence%20baseFrequency=%27.9%27%20numOctaves=%272%27/%3E%3CfeColorMatrix%20type=%27saturate%27%20values=%270%27/%3E%3C/filter%3E%3Crect%20width=%27140%27%20height=%27140%27%20filter=%27url%28%23n%29%27%20opacity=%27.25%27/%3E%3C/svg%3E)';
-function bgOf(g){let b;if($('#mesh').checked){const st=smooth(g.stops),P=[[15,20],[85,15],[75,85],[20,80],[50,50]];b=st.slice(0,5).map((c,i)=>`radial-gradient(at ${P[i][0]}% ${P[i][1]}%, ${c}, transparent 60%)`).join(', ')+', '+st[st.length-1]}else b=gcss(g,$('#space').value);return $('#noise').checked?NOISE+', '+b:b}
-const dense=st=>{const o=[];for(let i=0;i<st.length-1;i++){const a=hex2lch(st[i]),b=hex2lch(st[i+1]);let dh=b.H-a.H;if(dh>180)dh-=360;if(dh<-180)dh+=360;for(let k=0;k<8;k++){const t=k/8;o.push(lch2hex(a.L+(b.L-a.L)*t,a.C+(b.C-a.C)*t,(a.H+dh*t+360)%360).hex)}}o.push(st[st.length-1]);return o};
-function gtext(){const g=grads[sel];if(!g)return;const t=$('#gtc').value,m=Math.min(...dense(g.stops).map(c=>ratio(t,c)));$('#gtr').innerHTML=`Worst point along the gradient: <b>${m.toFixed(2)}:1</b> ${grade(m)}`}
-function gedit(){const g=grads[sel];if(!g)return;$('#gang').value=g.angle;const bx=$('#gstops');if(bx.children.length!==g.stops.length)bx.innerHTML=g.stops.map((s,i)=>`<input type='color' data-s='${i}' value='${s}'>`).join('');[...bx.children].forEach((el,i)=>el.value=g.stops[i]);gtext()}
-const _rg=renderGrads;renderGrads=function(){_rg();document.querySelectorAll('#grads .g').forEach((el,i)=>{if(grads[i])el.style.background=bgOf(grads[i])});if(grads[sel])$('#gcss').value='background: '+bgOf(grads[sel])+';';gedit()};
-$('#smooth').onchange=()=>renderGrads();$('#noise').onchange=$('#mesh').onchange=()=>renderGrads();
-$('#gang').oninput=e=>{if(grads[sel]){grads[sel].angle=+e.target.value;renderGrads()}};
-$('#gstops').oninput=e=>{if(grads[sel]&&e.target.dataset.s!==undefined){grads[sel].stops[+e.target.dataset.s]=e.target.value;renderGrads()}};
-$('#gtc').oninput=gtext;
-$('#cta').onclick=()=>show('doc');
-function eased(st){const e=$('#ease').value;if(e==='lin'||st.length<2)return st;const f={in:t=>t*t,out:t=>1-(1-t)*(1-t),io:t=>t<.5?2*t*t:1-2*(1-t)*(1-t)}[e],n=Math.max(st.length*3,9),o=[];for(let i=0;i<n;i++){const t=f(i/(n-1))*(st.length-1),k=Math.min(Math.floor(t),st.length-2),u=t-k,a=hex2lch(st[k]),b=hex2lch(st[k+1]);let dh=b.H-a.H;if(dh>180)dh-=360;if(dh<-180)dh+=360;o.push(lch2hex(a.L+(b.L-a.L)*u,a.C+(b.C-a.C)*u,(a.H+dh*u+360)%360).hex)}return o}
-const _sm=smooth;smooth=function(st){return eased(_sm(st))};
-$('#ease').onchange=()=>renderGrads();
-let drag=false;const mv=e=>{const r=$('#pc').getBoundingClientRect(),w=+$('#pw').value,h=+$('#ph').value;$('#px').value=Math.max(0,Math.min(100-w,(e.clientX-r.left)/r.width*100-w/2));$('#py').value=Math.max(0,Math.min(100-h,(e.clientY-r.top)/r.height*100-h/2));poster()};
-$('#pc').onpointerdown=e=>{drag=true;e.target.setPointerCapture(e.pointerId);mv(e)};$('#pc').onpointermove=e=>{if(drag)mv(e)};$('#pc').onpointerup=()=>{drag=false};$('#pc').style.touchAction='none';$('#pc').style.cursor='grab';
-function gsamp(g,n=48){const st=smooth(g.stops),sp=$('#space').value,o=[];if(st.length<2)return st;for(let i=0;i<n;i++){const t=i/(n-1)*(st.length-1),k=Math.min(Math.floor(t),st.length-2),u=t-k,a=hex2lch(st[k]),b=hex2lch(st[k+1]);if(sp==='srgb'){const A=hex2rgb(st[k]),B=hex2rgb(st[k+1]);o.push(rgb2hex(A.map((v,j)=>v+(B[j]-v)*u)))}else if(sp==='oklab'){const ca=a.C*Math.cos(a.H*Math.PI/180),sa=a.C*Math.sin(a.H*Math.PI/180),cb=b.C*Math.cos(b.H*Math.PI/180),sb=b.C*Math.sin(b.H*Math.PI/180),X=ca+(cb-ca)*u,Y=sa+(sb-sa)*u;o.push(lch2hex(a.L+(b.L-a.L)*u,Math.hypot(X,Y),(Math.atan2(Y,X)*180/Math.PI+360)%360).hex)}else{let dh=b.H-a.H;if(dh>180)dh-=360;if(dh<-180)dh+=360;o.push(lch2hex(a.L+(b.L-a.L)*u,a.C+(b.C-a.C)*u,(a.H+dh*u+360)%360).hex)}}return o}
-gdraw=function(g,W,H){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),st=gsamp(g);let gr;if(g.type=='radial')gr=c.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.hypot(W,H)/2);else if(g.type=='conic'&&c.createConicGradient)gr=c.createConicGradient(-Math.PI/2,W/2,H/2);else{const a=(g.angle-90)*Math.PI/180,dx=Math.cos(a)*W/2,dy=Math.sin(a)*H/2;gr=c.createLinearGradient(W/2-dx,H/2-dy,W/2+dx,H/2+dy)}st.forEach((s,i)=>gr.addColorStop(i/(st.length-1),s));c.fillStyle=gr;c.fillRect(0,0,W,H);return cv};
-gsvg=function(g){const st=gsamp(g),head="<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' viewBox='0 0 1200 630'>";if(g.type=='conic'){const N=240,cx=600,cy=315,R=1400;let p='';for(let i=0;i<N;i++){const a0=i/N*2*Math.PI-Math.PI/2,a1=(i+1.6)/N*2*Math.PI-Math.PI/2;p+=`<path d='M${cx} ${cy}L${(cx+R*Math.cos(a0)).toFixed(1)} ${(cy+R*Math.sin(a0)).toFixed(1)}L${(cx+R*Math.cos(a1)).toFixed(1)} ${(cy+R*Math.sin(a1)).toFixed(1)}Z' fill='${st[Math.round(i/(N-1)*(st.length-1))]}'/>`}return head+"<clipPath id='c'><rect width='1200' height='630'/></clipPath><g clip-path='url(#c)'>"+p+'</g></svg>'}const s=st.map((c,i)=>`<stop offset='${(i/(st.length-1)).toFixed(4)}' stop-color='${c}'/>`).join(''),a=(g.angle-90)*Math.PI/180,x=Math.cos(a)/2,y=Math.sin(a)/2,d=g.type=='radial'?`<radialGradient id='g'>${s}</radialGradient>`:`<linearGradient id='g' x1='${.5-x}' y1='${.5-y}' x2='${.5+x}' y2='${.5+y}'>${s}</linearGradient>`;return head+`<defs>${d}</defs><rect width='1200' height='630' fill='url(#g)'/></svg>`};
-const TK=['palette','contrast','grad','poster','doc'];let tabNow=0,obs=null;
-const _show=show;show=function(k){_show(k);tabNow=Math.max(0,TK.indexOf(k));$('#pcount').textContent='0'+(tabNow+1)+' / 05'};
-const goTop=()=>window.scrollTo({top:Math.max(0,$('main').offsetTop-70),behavior:'smooth'});
-$('#pprev').onclick=()=>{show(TK[(tabNow+4)%5]);goTop()};$('#pnext').onclick=()=>{show(TK[(tabNow+1)%5]);goTop()};
-$('#go1').onclick=()=>{show('palette');goTop()};$('#go2').onclick=()=>{show('doc');goTop()};
-try{obs=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');obs.unobserve(x.target)}}),{threshold:.08})}catch(_){}
-document.querySelectorAll('.set').forEach(e=>{e.classList.add('rv');obs?obs.observe(e):e.classList.add('in')});
-setTimeout(()=>document.querySelectorAll('.rv').forEach(e=>e.classList.add('in')),4000);
-(function(){const L=$('#load'),bf=$('#bf'),lp=$('#lp');let p=0;const t=setInterval(()=>{p=Math.min(100,p+Math.round(8+Math.random()*14));bf.style.width=p+'%';lp.textContent='Mixing the palette… '+p+'%';if(p>=100){clearInterval(t);L.style.opacity=0;setTimeout(()=>{L.style.display='none'},650)}},90)})();
-const PAGES=['home','palette','contrast','grad','poster','doc','kit'];let studioOn=false,step=0;
-const SS=[['palette','Pick your colour','Type a colour or choose one with the picker. Press the Save colour button to keep it. You can add more colours.'],['contrast','Check your text is readable','Choose a text colour and a background. Green means people can read it easily.'],['grad','Choose a gradient','Click one you like. You can change its angle and colours below.'],['kit','Download your kit','Everything is ready. Pick what you want to take with you.']];
-$('#tabs').innerHTML=[['home','Home'],['palette','Colours'],['contrast','Readability'],['grad','Gradients'],['poster','On images'],['doc','Report']].map(([k,n])=>`<button role='tab' data-t='${k}' aria-selected='false'>${n}</button>`).join('');
-function bar(){const b=$('#stepbar');b.hidden=!studioOn;document.body.classList.toggle('studio',studioOn);if(!studioOn)return;const s=SS[step];b.innerHTML=`<span class='small'>Step ${step+1} of 4</span><b>${s[1]}</b><p>${s[2]}</p><div class='dots'>${SS.map((_,i)=>`<i class='${i<=step?'on':''}'></i>`).join('')}</div>`;$('#pcount').textContent=`${step+1} / 4`;$('#pprev').textContent=step?'← Back':'← Home';$('#pnext').textContent=step<3?'Next step →':'Finish'}
-show=function(k,st){studioOn=!!st;if(!PAGES.includes(k))k='home';PAGES.forEach(p=>{const s=$('#t-'+p);if(s)s.hidden=p!==k});document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==k));if(k=='contrast'){renderPair();renderMatrix()}if(k=='grad'){if(!grads.length)genGrads();renderGrads()}if(k=='doc'){if(!grads.length)genGrads();renderDoc()}document.body.dataset.page=k;bar();try{history.replaceState(null,'','#'+k)}catch(_){}window.scrollTo(0,0)};
-function goStep(){show(SS[step][0],true)}function startStudio(){step=0;goStep()}
-$('#pprev').onclick=()=>{if(step>0){step--;goStep()}else show('home')};$('#pnext').onclick=()=>{if(step<3){step++;goStep()}else show('home')};
-$('#cta').onclick=startStudio;$('#go1').onclick=startStudio;$('#go2').onclick=()=>show('palette');
-$('#adv').onchange=e=>document.body.classList.toggle('showadv',e.target.checked);
-$('#t-kit').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(!grads.length)genGrads();const ex=(f,n,t)=>{$('#fmt').value=f;renderExport();dl(n,$('#exp').value,t)};({css:()=>ex('css','colours.css','text/css'),tw:()=>ex('tw','tailwind.colors.js','text/javascript'),json:()=>ex('json','tokens.json','application/json'),svg:()=>dl('swatches.svg',swsvg(),'image/svg+xml'),html:()=>dl('colour-report.html',docHTML(),'text/html'),pdf:()=>$('#dpdf').click(),proj:()=>$('#pjson').click(),png:()=>$('#gpngb').click()})[b.dataset.k]()};
-window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
-$('#go3').onclick=startStudio;
-harmony();
-renderScale();renderSaved();renderExport();
-show(location.hash.slice(1));
-</script>
-</body>
-</html>
+/*ENGINE*/
+const lin=c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4,del=c=>c<=.0031308?12.92*c:1.055*c**(1/2.4)-.055,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+function h2r(h){h=String(h).trim().replace('#','');if(h.length==3)h=[...h].map(x=>x+x).join('');if(!/^[0-9a-f]{6}$/i.test(h))return null;return [0,2,4].map(i=>parseInt(h.substr(i,2),16)/255)}
+const r2h=r=>'#'+r.map(v=>Math.round(clamp(v)*255).toString(16).padStart(2,'0')).join('').toUpperCase();
+function h2l(h){const r=h2r(h);if(!r)return null;const [R,G,B]=r.map(lin),l=Math.cbrt(.4122214708*R+.5363325363*G+.0514459929*B),m=Math.cbrt(.2119034982*R+.6806995451*G+.1073969566*B),s=Math.cbrt(.0883024619*R+.2817188376*G+.6299787005*B),a=1.9779984951*l-2.428592205*m+.4505937099*s,b=.0259040371*l+.7827717662*m-.808675766*s;return{L:.2104542553*l+.793617785*m-.0040720468*s,C:Math.hypot(a,b),H:(Math.atan2(b,a)*180/Math.PI+360)%360}}
+function l2lin(L,C,H){const a=C*Math.cos(H*Math.PI/180),b=C*Math.sin(H*Math.PI/180),l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;return[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s]}
+function l2h(L,C,H){let c=C,v=l2lin(L,c,H);while(!v.every(x=>x>=-.0005&&x<=1.0005)&&c>0){c-=.004;v=l2lin(L,Math.max(c,0),H)}return r2h(v.map(x=>del(clamp(x))))}
+const lum=h=>{const [r,g,b]=h2r(h).map(lin);return .2126*r+.7152*g+.0722*b},ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const ANCH=[[1,1],[3,4],[4.5,6],[7,8],[12,9],[21,10]];
+function score(r){r=clamp(r,1,21);for(let i=1;i<ANCH.length;i++){const[a,x]=ANCH[i-1],[b,y]=ANCH[i];if(r<=b)return Math.floor((x+(y-x)*(r-a)/(b-a))*10+1e-9)/10}return 10}
+function mixS(a,b,t){const x=h2r(a),y=h2r(b);return r2h(x.map((v,i)=>v+(y[i]-v)*t))}
+function mixLab(a,b,t){const p=h2l(a),q=h2l(b),A=p.C*Math.cos(p.H*Math.PI/180),B=p.C*Math.sin(p.H*Math.PI/180),A2=q.C*Math.cos(q.H*Math.PI/180),B2=q.C*Math.sin(q.H*Math.PI/180),x=A+(A2-A)*t,y=B+(B2-B)*t;return l2h(p.L+(q.L-p.L)*t,Math.hypot(x,y),(Math.atan2(y,x)*180/Math.PI+360)%360)}
+function shift(h,d){const o=h2l(h);return l2h(o.L,o.C,(o.H+d+720)%360)}
+function fix(fg,bg,t=4.5){const o=h2l(fg);if(!o)return null;const dir=lum(bg)>.18?-1:1;for(let d=0;d<=1;d+=.004){const L=o.L+dir*d;if(L<0||L>1)break;const h=l2h(L,o.C,o.H);if(ratio(h,bg)>=t)return h}return null}
+const TS=[.2,.4,.6,.8],POS=[0,35,70,100];
+const vars=h=>({tint:TS.map(t=>mixS(h,'#FFFFFF',t)),tone:TS.map(t=>mixS(h,'#808080',t)),shade:TS.map(t=>mixS(h,'#000000',t))});
+function gcss(g){const st=g.s.map((c,i)=>`${c} ${POS[i]}%`).join(', ');return g.type==='radial'?`radial-gradient(circle, ${st})`:g.type==='conic'?`conic-gradient(from ${g.angle}deg, ${st})`:`linear-gradient(${g.angle}deg, ${st})`}
+/*END*/
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],kb=n=>n.replace(/ /g,'-');
+const PRE={calm:[30,180,.8,0],bold:[150,210,1.15,-.02],playful:[120,240,1.1,.04],elegant:[30,210,.7,-.05],earthy:[40,160,.75,-.03]};
+const HARM=[['Complement',[180]],['Analogous',[-30,30]],['Split complement',[150,210]],['Triadic',[120,240]],['Square',[90,180,270]],['Monochrome',null]];
+let S={seed:'#2D6CB0',preset:'calm',over:{},gs:null,tab:'palette',fg:null,bg:null,mode:'light',theme:''};
+try{const q=new URLSearchParams(location.search).get('s');if(q)Object.assign(S,JSON.parse(decodeURIComponent(escape(atob(q)))))}catch(_){}
+function pal(){const o=h2l(S.seed),[so,ao,cm,la]=PRE[S.preset],L=o.L,out=[];
+const add=(k,g,hex,dark)=>{const v=S.over[k];out.push({k,g,hex:v?v.hex:hex,dark,locked:!!(v&&v.locked),ov:!!v})};
+add('primary','Personality',S.seed);add('secondary','Personality',l2h(clamp(L+la,.25,.85),o.C*cm,(o.H+so)%360));add('accent','Personality',l2h(clamp(L+la+.06,.3,.8),o.C*cm*1.1,(o.H+ao)%360));
+const nl=[.97,.99,.88,.5,.2],nd=[.17,.21,.32,.7,.93];['background','surface','border','muted text','text'].forEach((n,i)=>add(n,'Neutrals',l2h(nl[i],.012,o.H),l2h(nd[i],.012,o.H)));
+[['success',145],['warning',80],['error',27],['info',240]].forEach(([n,h])=>add(n,'Semantics',l2h(.62,.15,h)));return out}
+const P=()=>Object.fromEntries(pal().map(c=>[c.k,c]));
+function rebuildG(){const p=P(),b=p.primary.hex,comp=shift(b,180),old=S.gs||[];
+S.gs=[['Tint to shade',[mixS(b,'#FFFFFF',.6),b,mixS(b,'#000000',.4),mixS(b,'#000000',.8)]],['Analogous',[shift(b,-30),b,shift(b,15),shift(b,30)]],['Complementary',[b,mixLab(b,comp,.35),mixLab(b,comp,.7),comp]],['Multi-stop',[b,p.secondary.hex,p.accent.hex,mixS(b,'#000000',.4)]]].map(([n,s],i)=>({n,s,type:old[i]&&old[i].type||'linear',angle:old[i]&&old[i].angle!=null?old[i].angle:135}))}
+const vals=h=>{const r=h2r(h),o=h2l(h);return{hex:h,rgb:r.map(v=>Math.round(v*255)).join(', '),srgb:r.map(v=>v.toFixed(3)).join(', '),ok:`oklch(${o.L.toFixed(3)} ${o.C.toFixed(3)} ${o.H.toFixed(1)})`}};
+const rows=()=>{const p=P(),lb=p.background.hex,db=p.background.dark;return pal().map(c=>{const a=ratio(c.hex,lb),b=ratio(c.hex,db);return{n:c.k,hex:c.hex,a,sa:score(a),b,sb:score(b)}})};
+const pf=s=>s>=6?'Pass':'Fail';
+/* exports */
+function cssOut(){const t=pal();let s=':root {\n';t.forEach(c=>{const n=kb(c.k),v=vars(c.hex);s+=`  --${n}: ${c.hex};\n`;['tint','tone','shade'].forEach(k=>v[k].forEach((h,i)=>s+=`  --${n}-${k}-${TS[i]*100}: ${h};\n`))});S.gs.forEach((g,i)=>s+=`  --gradient-${i+1}: ${gcss(g)};\n`);s+='}\n';const d=t.filter(c=>c.dark).map(c=>`  --${kb(c.k)}: ${c.dark};`).join('\n');return s+`\n@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]) {\n${d.replace(/^/gm,'  ')}\n  }\n}\n:root[data-theme="dark"] {\n${d}\n}\n`}
+function twOut(){const t=pal();if($('#twv').value==='4'){let s='@theme {\n';t.forEach(c=>{const n=kb(c.k),v=vars(c.hex);s+=`  --color-${n}: ${c.hex};\n`;['tint','tone','shade'].forEach(k=>v[k].forEach((h,i)=>s+=`  --color-${n}-${k}-${TS[i]*100}: ${h};\n`))});S.gs.forEach((g,i)=>s+=`  --background-image-gradient-${i+1}: ${gcss(g)};\n`);return s+'}\n'}
+const col={};t.forEach(c=>{const v=vars(c.hex),o={DEFAULT:c.hex};['tint','tone','shade'].forEach(k=>v[k].forEach((h,i)=>o[`${k}-${TS[i]*100}`]=h));col[kb(c.k)]=o});const bi={};S.gs.forEach((g,i)=>bi[`gradient-${i+1}`]=gcss(g));return `/** @type {import('tailwindcss').Config} */\nmodule.exports = {\n  theme: { extend: {\n    colors: ${JSON.stringify(col,null,2).replace(/\n/g,'\n    ')},\n    backgroundImage: ${JSON.stringify(bi,null,2).replace(/\n/g,'\n    ')}\n  } }\n}\n`}
+function mdPal(){let s='## Palette\n\n| Name | Hex | RGB (0-255) | sRGB (0-1) | OKLCH |\n|---|---|---|---|---|\n';pal().filter(c=>c.g=='Personality').forEach(c=>{const v=vals(c.hex);s+=`| ${c.k} | ${v.hex} | ${v.rgb} | ${v.srgb} | ${v.ok} |\n`});s+='\n## Variations\n\n| Colour | Tints 20/40/60/80 | Tones 20/40/60/80 | Shades 20/40/60/80 |\n|---|---|---|---|\n';pal().forEach(c=>{const v=vars(c.hex);s+=`| ${c.k} | ${v.tint.join(' ')} | ${v.tone.join(' ')} | ${v.shade.join(' ')} |\n`});return s}
+const mdCt=()=>'## Contrast metrics\n\n| Colour | Hex | On light: ratio | score | result | On dark: ratio | score | result |\n|---|---|---|---|---|---|---|---|\n'+rows().map(r=>`| ${r.n} | ${r.hex} | ${r.a.toFixed(2)} | ${r.sa} | ${pf(r.sa)} | ${r.b.toFixed(2)} | ${r.sb} | ${pf(r.sb)} |`).join('\n')+'\n';
+const mdGr=()=>'## Gradients\n\n'+S.gs.map((g,i)=>`### ${g.n}\n\n\`\`\`css\nbackground: ${gcss(g)};\n\`\`\`\n\nTailwind: \`bg-gradient-${i+1}\`\n`).join('\n');
+const mdAll=()=>'# Design document\n\n'+mdPal()+'\n'+mdCt()+'\n'+mdGr();
+function svgGradDef(g,i){const st=g.s.map((c,j)=>`<stop offset="${POS[j]}%" stop-color="${c}"/>`).join(''),a=(g.angle-90)*Math.PI/180,x=Math.cos(a)/2,y=Math.sin(a)/2;return g.type==='radial'?`<radialGradient id="g${i}">${st}</radialGradient>`:`<linearGradient id="g${i}" x1="${.5-x}" y1="${.5-y}" x2="${.5+x}" y2="${.5+y}">${st}</linearGradient>`}
+function conicSvg(g,x,y,w,h){const N=120,cx=x+w/2,cy=y+h/2,R=Math.hypot(w,h);const at=t=>{const u=t*3,k=Math.min(Math.floor(u),2);return mixS(g.s[k],g.s[k+1],u-k)};let p='';for(let i=0;i<N;i++){const a0=(g.angle-90+i*360/N)*Math.PI/180,a1=(g.angle-90+(i+1.6)*360/N)*Math.PI/180;p+=`<path d="M${cx} ${cy}L${cx+R*Math.cos(a0)} ${cy+R*Math.sin(a0)}L${cx+R*Math.cos(a1)} ${cy+R*Math.sin(a1)}Z" fill="${at(i/(N-1))}"/>`}return `<clipPath id="cp${x}${y}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#cp${x}${y})">${p}</g>`}
+function svgGr(){let s='<defs>',b='';S.gs.forEach((g,i)=>{const x=(i%2)*440,y=Math.floor(i/2)*190;if(g.type!=='conic')s+=svgGradDef(g,i);b+=(g.type==='conic'?conicSvg(g,x+10,y+10,420,150):`<rect x="${x+10}" y="${y+10}" width="420" height="150" fill="url(#g${i})"/>`)+`<text x="${x+10}" y="${y+180}" font-family="sans-serif" font-size="14">${g.n}</text>`});return `<svg xmlns="http://www.w3.org/2000/svg" width="880" height="380" viewBox="0 0 880 380">${s}</defs><rect width="880" height="380" fill="#fff"/>${b}</svg>`}
+function svgSw(){const t=pal();let s='';t.forEach((c,r)=>{const v=vars(c.hex),a=[c.hex,...v.tint,...v.tone,...v.shade];a.forEach((h,i)=>s+=`<rect x="${110+i*60}" y="${r*50}" width="58" height="46" fill="${h}"/>`);s+=`<text x="4" y="${r*50+28}" font-family="sans-serif" font-size="13">${c.k}</text>`});return `<svg xmlns="http://www.w3.org/2000/svg" width="850" height="${t.length*50}">${s}</svg>`}
+function svgCt(){const r=rows();let s='<text x="4" y="20" font-family="sans-serif" font-size="13" font-weight="700">Colour | Hex | Light ratio, score | Dark ratio, score</text>';r.forEach((x,i)=>s+=`<rect x="4" y="${34+i*26}" width="16" height="16" fill="${x.hex}"/><text x="28" y="${47+i*26}" font-family="sans-serif" font-size="13">${x.n}  ${x.hex}   ${x.a.toFixed(2)}:1  ${x.sa}/10 ${pf(x.sa)}   ${x.b.toFixed(2)}:1  ${x.sb}/10 ${pf(x.sb)}</text>`);return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="${50+r.length*26}"><rect width="640" height="${50+r.length*26}" fill="#fff"/>${s}</svg>`}
+const svgOf=k=>k==='contrast'?svgCt():k==='grad'?svgGr():svgSw(),mdOf=k=>k==='contrast'?mdCt():k==='grad'?mdGr():mdPal();
+function sheet(k,scale,mime){return new Promise(res=>{const W=880*scale,t=pal(),H=(k==='grad'?380:k==='contrast'?60+rows().length*26:t.length*50)*scale,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.scale(scale,scale);c.fillStyle='#fff';c.fillRect(0,0,880,H/scale);c.font='13px sans-serif';
+if(k==='grad')S.gs.forEach((g,i)=>{const x=(i%2)*440+10,y=Math.floor(i/2)*190+10;let gr;if(g.type==='radial')gr=c.createRadialGradient(x+210,y+75,0,x+210,y+75,Math.hypot(210,75));else if(g.type==='conic'&&c.createConicGradient)gr=c.createConicGradient((g.angle-90)*Math.PI/180,x+210,y+75);else{const a=(g.angle-90)*Math.PI/180,dx=Math.cos(a)*210,dy=Math.sin(a)*75;gr=c.createLinearGradient(x+210-dx,y+75-dy,x+210+dx,y+75+dy)}g.s.forEach((s,j)=>gr.addColorStop(POS[j]/100,s));c.fillStyle=gr;c.fillRect(x,y,420,150);c.fillStyle='#000';c.fillText(g.n,x,y+170)});
+else if(k==='contrast')rows().forEach((r,i)=>{c.fillStyle=r.hex;c.fillRect(4,34+i*26,16,16);c.fillStyle='#000';c.fillText(`${r.n}  ${r.hex}   ${r.a.toFixed(2)}:1  ${r.sa}/10 ${pf(r.sa)}   ${r.b.toFixed(2)}:1  ${r.sb}/10 ${pf(r.sb)}`,28,47+i*26)});
+else t.forEach((cc,r)=>{const v=vars(cc.hex);[cc.hex,...v.tint,...v.tone,...v.shade].forEach((h,i)=>{c.fillStyle=h;c.fillRect(110+i*60,r*50,58,46)});c.fillStyle='#000';c.fillText(cc.k,4,r*50+28)});cv.toBlob(res,mime,.92)})}
+function docHTML(){const pr=pal().filter(c=>c.g=='Personality'),patch=h=>`<span style="display:inline-block;width:14px;height:14px;background:${h};border:1px solid #000;vertical-align:middle"></span>`;
+let b='<h1>Design document</h1><h2>1. Palette</h2>'+pr.map(c=>{const v=vals(c.hex);return `<h3>${c.k}</h3><table>${[['Hex',v.hex],['RGB (0-255)',v.rgb],['sRGB (0-1)',v.srgb],['OKLCH',v.ok]].map(([k,x])=>`<tr><td>${k}</td><td>${patch(c.hex)} ${x}</td></tr>`).join('')}</table>`}).join('');
+b+='<h2>2. Variations</h2>'+['Personality','Neutrals','Semantics'].map(g=>`<h3>${g}</h3><table><tr><th>Colour</th><th>Tints</th><th>Tones</th><th>Shades</th></tr>${pal().filter(c=>c.g==g).map(c=>{const v=vars(c.hex);return `<tr><td>${patch(c.hex)} ${c.k} ${c.hex}</td>${['tint','tone','shade'].map(k=>`<td>${v[k].map(h=>patch(h)+' '+h).join('<br>')}</td>`).join('')}</tr>`}).join('')}</table>`).join('');
+b+='<h2>3. Contrast metrics</h2><p>Light and dark backgrounds are the palette background colours. A pair passes at a score of 6 (4.5:1) or higher.</p><table><tr><th>Colour</th><th>Light ratio</th><th>Score</th><th>Result</th><th>Dark ratio</th><th>Score</th><th>Result</th></tr>'+rows().map(r=>`<tr><td>${patch(r.hex)} ${r.n}</td><td>${r.a.toFixed(2)}:1</td><td>${r.sa}</td><td>${pf(r.sa)}</td><td>${r.b.toFixed(2)}:1</td><td>${r.sb}</td><td>${pf(r.sb)}</td></tr>`).join('')+'</table>';
+b+='<h2>4. Gradients</h2>'+S.gs.map((g,i)=>`<h3>${g.n}</h3><div style="height:90px;border:1px solid #000;background:${gcss(g)}"></div><p><code>background: ${gcss(g)};</code><br><code>bg-gradient-${i+1}</code> (Tailwind)</p>`).join('');
+return `<!doctype html><meta charset="utf-8"><title>Design document</title><style>body{font:14px/1.5 sans-serif;max-width:900px;margin:24px auto;padding:0 14px;color:#111}h1,h2,h3{font-family:Georgia,serif}table{border-collapse:collapse;margin-bottom:10px}td,th{border:1px solid #ccc;padding:4px 8px;text-align:left;vertical-align:top}code{font-size:12px;word-break:break-all}@page{size:A4;margin:14mm}</style>${b}`}
+/* helpers */
+const dl=(n,d,t)=>{const a=document.createElement('a');a.href=URL.createObjectURL(d instanceof Blob?d:new Blob([d],{type:t}));a.download=n;a.click()};
+const copy=t=>{try{navigator.clipboard.writeText(t)}catch(_){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(__){}x.remove()}};
+function pdf(){const w=window.open('','_blank');if(!w){alert('Allow pop-ups to save the PDF.');return}w.document.write(docHTML());w.document.close();setTimeout(()=>w.print(),400)}
+async function zip(){if(!window.JSZip){alert('ZIP library did not load. Download the files one by one.');return}const z=new JSZip(),sc=+$('#scl').value;z.file('palette.css',cssOut());z.file('tailwind-v4.css',(()=>{const v=$('#twv').value;$('#twv').value='4';const r=twOut();$('#twv').value=v;return r})());z.file('tailwind.config.js',(()=>{const v=$('#twv').value;$('#twv').value='3';const r=twOut();$('#twv').value=v;return r})());z.file('design-document.md',mdAll());z.file('design-document.html',docHTML());z.file('swatches.svg',svgSw());z.file('contrast.svg',svgCt());z.file('gradients.svg',svgGr());z.file('swatches.png',await sheet('palette',sc,'image/png'));z.file('gradients.png',await sheet('grad',sc,'image/png'));dl('colour-engine-kit.zip',await z.generateAsync({type:'blob'}))}
+const EXP=[['Copy CSS','css'],['Copy Tailwind','tw'],['SVG','svg'],['PNG','png'],['JPEG','jpg'],['Markdown','md'],['PDF','pdf']];
+async function doExp(f,k){const sc=+$('#scl').value;if(f==='css')copy(cssOut());else if(f==='tw')copy(twOut());else if(f==='svg')dl(`${k}.svg`,svgOf(k),'image/svg+xml');else if(f==='png')dl(`${k}.png`,await sheet(k,sc,'image/png'));else if(f==='jpg')dl(`${k}.jpg`,await sheet(k,sc,'image/jpeg'));else if(f==='md')dl(`${k}.md`,mdOf(k),'text/markdown');else if(f==='pdf')pdf()}
+/* render */
+function card(c){const v=vars(c.hex),row=(n,a)=>`<div><span>${n}</span>${a.map((h,i)=>`<i title="${n} ${TS[i]*100}% ${h}" style="background:${h}"></i>`).join('')}</div>`;
+return `<div class="card"><div class="sw" style="background:${c.hex}"></div><div class="ci"><b>${c.k}</b><code>${c.hex}</code><label><input type="checkbox" data-act="lock" data-k="${c.k}" ${c.locked?'checked':''}>Lock</label><input type="color" data-act="edit" data-k="${c.k}" value="${c.hex.toLowerCase()}" aria-label="Edit ${c.k}"><button class="btn sm" data-act="regen" data-k="${c.k}">Regenerate</button>${c.ov?`<button class="btn sm ghost" data-act="reset" data-k="${c.k}">Reset</button>`:''}</div><div class="vr" aria-label="Variations of ${c.k}">${row('Tints',v.tint)}${row('Tones',v.tone)}${row('Shades',v.shade)}</div></div>`}
+function rPal(){const g={};pal().forEach(c=>(g[c.g]=g[c.g]||[]).push(c));$('#pal').innerHTML=Object.entries(g).map(([n,cs])=>`<h3>${n}</h3><div class="grid">${cs.map(card).join('')}</div>`).join('');const o=h2l(S.seed);
+$('#harm').innerHTML=HARM.map(([n,d])=>{const a=d?d.map(x=>shift(S.seed,x)):[.35,.55,.75].map(L=>l2h(L,o.C,o.H));return `<div class="hr"><b>${n}</b>${a.map(h=>`<button data-act="seed" data-v="${h}" style="background:${h}" title="Use ${h} as seed" aria-label="Use ${h} as seed"></button>`).join('')}</div>`}).join('')}
+function rPair(){const p=P(),m=S.mode;if(!S.fg){S.fg=p.text[m==='dark'?'dark':'hex']}if(!S.bg){S.bg=p.background[m==='dark'?'dark':'hex']}
+$('#fgc').value=S.fg.toLowerCase();$('#bgc').value=S.bg.toLowerCase();const r=ratio(S.fg,S.bg),sc=score(r),f=sc<6?fix(S.fg,S.bg):null;
+$('#pair').innerHTML=`<div class="pv" style="background:${S.bg};color:${S.fg}">Sample heading and body text</div><p><b>${sc} / 10</b> &nbsp; ${r.toFixed(2)}:1 &nbsp; <span class="ok">${sc>=6?'\u2713 Pass':'\u2715 Fail'}</span>. ${sc>=6?'Good for normal text.':sc>=4?'Large text and UI only.':'Too faint to read.'}</p>`+(sc<6?(f?`<p>Nearest passing text colour: <code>${f}</code> (${ratio(f,S.bg).toFixed(2)}:1, score ${score(ratio(f,S.bg))}) <button class="btn sm" data-act="usefix" data-v="${f}">Use it</button></p>`:'<p>No lightness change reaches a pass on this background.</p>'):'')}
+function rCt(){$('#ct').innerHTML='<table><caption class="sr">Contrast of every palette colour</caption><tr><th>Colour</th><th>On light</th><th>Score</th><th>Result</th><th>On dark</th><th>Score</th><th>Result</th></tr>'+rows().map(r=>`<tr><td><i style="display:inline-block;width:14px;height:14px;background:${r.hex};border:1px solid var(--tx);vertical-align:middle"></i> ${r.n}</td><td>${r.a.toFixed(2)}:1</td><td>${r.sa}</td><td>${r.sa>=6?'\u2713 Pass':'\u2715 Fail'}</td><td>${r.b.toFixed(2)}:1</td><td>${r.sb}</td><td>${r.sb>=6?'\u2713 Pass':'\u2715 Fail'}</td></tr>`).join('')+'</table>'}
+function rGr(){$('#gr').innerHTML=S.gs.map((g,i)=>`<div class="box" style="margin-bottom:14px"><h3>${g.n}</h3><div class="g" style="background:${gcss(g)}"></div><div class="seed"><label>Type<select data-act="gtype" data-i="${i}">${['linear','radial','conic'].map(t=>`<option ${t==g.type?'selected':''}>${t}</option>`).join('')}</select></label><label>Angle ${g.angle}\u00b0<input type="range" min="0" max="360" value="${g.angle}" data-act="gang" data-i="${i}" ${g.type==='radial'?'disabled':''}></label>${g.s.map((c,j)=>`<label>${POS[j]}%<input type="color" value="${c.toLowerCase()}" data-act="gstop" data-i="${i}" data-j="${j}" aria-label="${g.n} stop at ${POS[j]}%"></label>`).join('')}</div><code>background: ${gcss(g)};</code></div>`).join('')}
+function art(){const p=P(),u=40,cube=(cx,cy,h)=>{const t=mixS(h,'#FFFFFF',.25),r=mixS(h,'#000000',.25);return `<polygon points="${cx},${cy} ${cx+u},${cy+u/2} ${cx},${cy+u} ${cx-u},${cy+u/2}" fill="${t}"/><polygon points="${cx-u},${cy+u/2} ${cx},${cy+u} ${cx},${cy+2*u} ${cx-u},${cy+1.5*u}" fill="${h}"/><polygon points="${cx},${cy+u} ${cx+u},${cy+u/2} ${cx+u},${cy+1.5*u} ${cx},${cy+2*u}" fill="${r}"/>`},b=p.primary.hex,st=[mixS(b,'#FFFFFF',.6),b,p.secondary.hex,p.accent.hex,mixS(b,'#000000',.4)];
+$('#art').innerHTML=`<defs><pattern id="sg" width="36" height="18" patternUnits="userSpaceOnUse"><g fill="none" style="stroke-width:1.5"><circle cx="18" cy="18" r="16"/><circle cx="18" cy="18" r="10"/><circle cx="0" cy="9" r="16"/><circle cx="36" cy="9" r="16"/></g></pattern><filter id="nz"><feTurbulence baseFrequency=".8" numOctaves="2"/><feColorMatrix type="saturate" values="0"/></filter></defs><rect y="205" width="420" height="95" style="fill:${mixS(p.secondary.hex,'#FFFFFF',.55)}"/><g><rect y="205" width="420" height="95" fill="url(#sg)"/><path d="M20 70q10-22 32-10q14-18 34 0q22-4 18 14z" style="fill:var(--sf)"/><path d="M290 40q10-22 32-10q14-18 34 0q22-4 18 14z" style="fill:var(--sf)"/>${cube(110,150,mixS(p.accent.hex,'#FFFFFF',.3))}${cube(300,150,p.secondary.hex)}${st.map((h,i)=>cube(205,150-i*u*.98,h)).join('')}</g><rect width="420" height="300" filter="url(#nz)" opacity=".23" style="mix-blend-mode:multiply;pointer-events:none"/>`}
+function rSample(){const v=vals(S.seed);$('#sample').innerHTML=`<h3>Palette</h3><p><span style="display:inline-block;width:18px;height:18px;background:${S.seed};border:2px solid var(--tx);vertical-align:middle"></span> primary &nbsp; <code>${v.hex}</code> &nbsp; <code>rgb ${v.rgb}</code> &nbsp; <code>${v.ok}</code></p><div style="display:flex;border:2px solid var(--tx)">${vars(S.seed).tint.concat([S.seed],vars(S.seed).shade).map(h=>`<i style="flex:1;height:34px;background:${h}"></i>`).join('')}</div><h3>Gradient</h3><div class="g" style="background:${gcss(S.gs[0])}"></div><code>${gcss(S.gs[0])}</code>`}
+function renderDl(){$('#dlb').innerHTML=[['Copy CSS','css'],['Copy Tailwind','tw'],['palette.css','dcss'],['tailwind file','dtw'],['Swatches SVG','svg'],['Contrast SVG','csvg'],['Gradients SVG','gsvg'],['Swatches PNG','png'],['Swatches JPEG','jpg'],['Markdown','md'],['PDF','pdf'],['ZIP of everything','zip']].map(([n,a])=>`<button class="btn${a==='zip'?'':' ghost'}" data-act="dl" data-f="${a}">${n}</button>`).join('');$('#pvd').srcdoc=docHTML()}
+function bars(){$$('[data-bar]').forEach(e=>e.innerHTML=EXP.map(([n,f])=>`<button class="btn ghost sm" data-act="x" data-f="${f}" data-s="${e.dataset.bar}">${n}</button>`).join(''))}
+function save(){try{history.replaceState(null,'','?s='+btoa(unescape(encodeURIComponent(JSON.stringify({seed:S.seed,preset:S.preset,over:S.over,gs:(S.gs||[]).map(g=>({type:g.type,angle:g.angle}))}))))+location.hash)}catch(_){}}
+function upd(){rebuildG();$('#st').value=S.seed;$('#sp').value=S.seed.toLowerCase();$('#hs').value=S.seed.toLowerCase();$('#ht').value=S.seed;$('#pre').value=S.preset;rPal();rPair();rCt();rGr();art();rSample();bars();if(!$('#p-downloads').hidden)renderDl();save()}
+function setSeed(v,srcErr){const t=String(v).trim();let h=h2r(t)?r2h(h2r(t)):null;if(!h){const m=t.match(/^rgb\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/i),k=t.match(/^oklch\(\s*([\d.]+)(%?)[ ,]+([\d.]+)[ ,]+([\d.]+)/i);if(m)h=r2h([m[1]/255,m[2]/255,m[3]/255]);else if(k)h=l2h(+k[1]/(k[2]?100:1),+k[3],+k[4])}
+if(!h){if(srcErr)$('#serr').textContent='Not a valid colour. Try #2D6CB0, rgb(45 108 176) or oklch(0.55 0.13 255).';return}
+$('#serr').textContent='';S.seed=h;Object.keys(S.over).forEach(k=>{if(!S.over[k].locked)delete S.over[k]});upd()}
+function route(){let p=location.hash.slice(1);if(!['home','studio','downloads'].includes(p))p='home';['home','studio','downloads'].forEach(x=>$('#p-'+x).hidden=x!==p);$$('.nav nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.p===p?'page':'false'));if(p==='downloads')renderDl();window.scrollTo(0,0)}
+function tab(t){S.tab=t;['palette','contrast','grad'].forEach(x=>$('#t-'+x).hidden=x!==t);$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t))}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.tab)return tab(t.dataset.tab);const a=t.dataset.act,k=t.dataset.k;
+if(a==='open'){location.hash="studio"}
+else if(a==='seed'){setSeed(t.dataset.v)}
+else if(a==='regen'){const c=P()[k],o=h2l(c.hex),r=()=>Math.random()-.5;S.over[k]={hex:l2h(clamp(o.L+r()*.12,.2,.92),o.C*(.8+Math.random()*.4),(o.H+r()*50+360)%360),locked:false};upd()}
+else if(a==='reset'){delete S.over[k];upd()}
+else if(a==='usefix'){S.fg=t.dataset.v;rPair()}
+else if(a==='x')doExp(t.dataset.f,t.dataset.s);
+else if(a==='dl'){const f=t.dataset.f;if(f==='dcss')dl('palette.css',cssOut(),'text/css');else if(f==='dtw'){const v=$('#twv').value;dl(v==='4'?'tailwind-v4.css':'tailwind.config.js',twOut(),'text/plain')}else if(f==='csvg')doExp('svg','contrast');else if(f==='gsvg')doExp('svg','grad');else if(f==='zip')zip();else doExp(f,'palette')}
+else if(t.id==='th'){S.theme=S.theme===''?'light':S.theme==='light'?'dark':'';document.documentElement.dataset.theme=S.theme;t.textContent='Theme: '+(S.theme||'system')}});
+document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act,k=t.dataset.k,i=+t.dataset.i;
+if(a==='lock'){if(t.checked)S.over[k]={hex:P()[k].hex,locked:true};else delete S.over[k];upd()}
+else if(a==='edit'){S.over[k]={hex:t.value.toUpperCase(),locked:!!(S.over[k]&&S.over[k].locked)};upd()}
+else if(a==='gtype'){S.gs[i].type=t.value;rGr();save()}else if(a==='gang'){S.gs[i].angle=+t.value;rGr();save()}
+else if(a==='gstop'){S.gs[i].s[+t.dataset.j]=t.value.toUpperCase();rGr()}
+else if(t.id==='sp'||t.id==='hs')setSeed(t.value);else if(t.id==='st'||t.id==='ht')setSeed(t.value,true);
+else if(t.id==='pre'){S.preset=t.value;Object.keys(S.over).forEach(x=>{if(!S.over[x].locked)delete S.over[x]});upd()}
+else if(t.id==='fgc'){S.fg=t.value.toUpperCase();rPair()}else if(t.id==='bgc'){S.bg=t.value.toUpperCase();rPair()}
+else if(t.id==='mode'){S.mode=t.value;S.fg=S.bg=null;rPair()}else if(t.id==='twv'||t.id==='scl'){}});
+$('#skip').onclick=e=>{e.preventDefault();$('#main').focus()};
+window.addEventListener('hashchange',route);
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
+rebuildG();if(S.gs&&S.gs.length)0;tab('palette');upd();route();
+</script></body></html>

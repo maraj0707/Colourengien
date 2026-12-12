@@ -1,5 +1,5 @@
 import re
 h=open('index.html').read()
-a=h.index('const STEPS=');b=h.index('/* ---- state ---- */')
-core=h[a:b]+"\n"+re.search(r"^function apca\(.*$",h,re.M).group(0)+"\nmodule.exports={lin,del,hex2rgb,rgb2hex,hex2lch,lch2lin,lch2hex,parse,lum,ratio,fix,fixNearest,scaleFor,apca,STEPS};\n"
+a=h.index('/*ENGINE*/');b=h.index('/*END*/')
+core=h[a:b]+"\nmodule.exports={h2r,r2h,h2l,l2h,lum,ratio,score,mixS,mixLab,shift,fix,vars,gcss,POS,TS};\n"
 open('core.js','w').write("// Generated from index.html by build-core.py. Do not edit by hand.\n"+core)
